@@ -19,6 +19,8 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.LogInBO;
 import org.sahurdayathra.BookShelfLMS.dto.UserDTO;
@@ -40,6 +42,8 @@ public class LogInController implements Initializable {
     private Label errorMessageLbl;
     @FXML
     private JFXButton logInBtn;
+
+    private static final Logger LOGGER = LogManager.getLogger(LogInController.class);
 
     public static String loggedDateTime;
 
@@ -69,7 +73,7 @@ public class LogInController implements Initializable {
                 alert.show();
             }
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
     }
@@ -96,6 +100,8 @@ public class LogInController implements Initializable {
             if (userDTO != null) {
                 loggedDateTime = new SimpleDateFormat("dd-MM-yyyy   HH:mm:ss").format(Calendar.getInstance().getTime());
                 loggedUser = userDTO;
+                
+                LOGGER.info("User '" + userDTO.getName() + "' Logged In.");
 
                 Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"));
                 Scene scene = new Scene(root);
@@ -111,12 +117,13 @@ public class LogInController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

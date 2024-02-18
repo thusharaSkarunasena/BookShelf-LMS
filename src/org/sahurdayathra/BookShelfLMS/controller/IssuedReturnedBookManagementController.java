@@ -32,6 +32,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
@@ -104,6 +106,8 @@ public class IssuedReturnedBookManagementController implements Initializable {
     @FXML
     private TableView<BorrowTM> returnedBooksPane_borrowDetailsTbl;
 
+    private static final Logger LOGGER = LogManager.getLogger(IssuedReturnedBookManagementController.class);
+
     ObservableList<BorrowTM> notReturnedBooksBorrowTMs;
     ObservableList<BorrowTM> returnedBooksBorrowTMs;
 
@@ -155,7 +159,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -184,7 +188,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -213,7 +217,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -293,7 +297,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
                 ArrayList<BorrowDTO> borrowDTOs = borrowBO.getNotReturnedBorrows();
                 loadNotReturnedBorrowTbl(borrowDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -324,7 +328,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
                 ArrayList<BorrowDTO> borrowDTOs = borrowBO.getReturnedBorrows();
                 loadReturnedBorrowTbl(borrowDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -472,7 +476,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -525,14 +529,14 @@ public class IssuedReturnedBookManagementController implements Initializable {
                             }
 
                         } catch (Exception ex) {
-                            printException(ex);
+                            logException(ex);
                         }
                     });
 
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -568,7 +572,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -620,20 +624,21 @@ public class IssuedReturnedBookManagementController implements Initializable {
                             }
 
                         } catch (Exception ex) {
-                            printException(ex);
+                            logException(ex);
                         }
                     });
 
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

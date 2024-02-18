@@ -16,6 +16,8 @@ import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.UserBO;
 import org.sahurdayathra.BookShelfLMS.dto.UserDTO;
@@ -55,6 +57,8 @@ public class UserProfileWindowController implements Initializable {
     private JFXTextField newPasswordTF;
     @FXML
     private JFXTextField confirmNewPasswordTF;
+
+    private static final Logger LOGGER = LogManager.getLogger(UserProfileWindowController.class);
 
     UserDTO loggedUser = LogInController.loggedUser;
     String loggedDateTime = LogInController.loggedDateTime;
@@ -236,7 +240,7 @@ public class UserProfileWindowController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         });
 
@@ -465,7 +469,7 @@ public class UserProfileWindowController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         });
 
@@ -587,8 +591,9 @@ public class UserProfileWindowController implements Initializable {
         stage.close();
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

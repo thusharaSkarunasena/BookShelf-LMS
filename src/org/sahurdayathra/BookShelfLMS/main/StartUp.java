@@ -18,12 +18,16 @@ import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 
 /**
  *
  * @author Thushara Supun
  */
 public class StartUp extends Application {
+    
+    private static final Logger LOGGER = LogManager.getLogger(StartUp.class);
 
     @Override
     public void start(Stage primaryStage) throws Exception {
@@ -77,6 +81,8 @@ public class StartUp extends Application {
         primaryStage.centerOnScreen();
         primaryStage.setResizable(false);
         primaryStage.show();
+        
+        LOGGER.info("Application Started...");
 
         primaryStage.setOnCloseRequest((WindowEvent event) -> {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Are You Sure to Exit ?", ButtonType.OK, ButtonType.NO);
@@ -88,6 +94,7 @@ public class StartUp extends Application {
             Optional<ButtonType> action = alert.showAndWait();
 
             if (action.get() == ButtonType.OK) {
+                LOGGER.info("Application Terminated...");
                 Platform.exit();
                 System.exit(0);
             } else {

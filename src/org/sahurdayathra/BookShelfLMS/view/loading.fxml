@@ -19,12 +19,12 @@
                </image></ImageView>
             <Pane prefHeight="400.0" prefWidth="600.0">
                <children>
-                  <Label fx:id="copyrightLbl" layoutX="205.0" layoutY="381.0" prefHeight="18.0" prefWidth="189.0" textFill="#c9c9c9">
+                  <Label fx:id="copyrightLbl" layoutX="205.0" layoutY="375.0" prefHeight="18.0" prefWidth="189.0" textFill="#c9c9c9">
                      <font>
                         <Font name="Century Schoolbook Bold" size="10.0" />
                      </font>
                   </Label>
-                  <ImageView layoutX="260.0" layoutY="383.0">
+                  <ImageView layoutX="260.0" layoutY="377.0">
                      <image>
                         <Image url="@../asset/icons8_Copyright_15px_1.png" />
                      </image>

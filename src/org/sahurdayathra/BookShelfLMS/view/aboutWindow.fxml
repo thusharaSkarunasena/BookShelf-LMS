@@ -68,7 +68,7 @@
                         </ImageView>
                      </children>
                   </Pane>
-                  <Label layoutX="230.0" layoutY="120.0" text="1.0.0.1 (32-bit)" textFill="WHITE">
+                  <Label layoutX="230.0" layoutY="120.0" text="2.0.0.1 (32-bit)" textFill="WHITE">
                      <font>
                         <Font name="Times New Roman Bold" size="15.0" />
                      </font>

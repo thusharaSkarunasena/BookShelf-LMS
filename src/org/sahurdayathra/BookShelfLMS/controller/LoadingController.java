@@ -21,6 +21,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.db.DBConnection;
 
 /**
@@ -29,29 +31,31 @@ import org.sahurdayathra.BookShelfLMS.db.DBConnection;
  * @author Thushara Supun
  */
 public class LoadingController implements Initializable {
-    
+
     @FXML
     private AnchorPane loadingAnchPane;
     @FXML
     private Label copyrightLbl;
+
+    private static final Logger LOGGER = LogManager.getLogger(LoadingController.class);
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        
+
         System.gc();
-        
+
         String currentYear = Integer.toString(LocalDate.now().getYear());
         copyrightLbl.setText("Copyright       " + currentYear + " Sahurda Yathra");
-        
+
         try {
             Connection connection = DBConnection.getInstance().getConnection();
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
-        
+
         applyFadeTransition(loadingAnchPane, Duration.seconds(3), (evt) -> {
             try {
                 Parent root = FXMLLoader.load(getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"));
@@ -59,19 +63,18 @@ public class LoadingController implements Initializable {
                 Stage stage = (Stage) this.loadingAnchPane.getScene().getWindow();
                 stage.setScene(temp);
                 stage.centerOnScreen();
-                
+
                 TranslateTransition trans = new TranslateTransition(Duration.millis(300), temp.getRoot());
                 trans.setFromY(-temp.getHeight());
                 trans.setToY(0);
                 trans.play();
-                
+
             } catch (IOException ex) {
-                printException(ex);
+                logException(ex);
             }
         });
-        
     }
-    
+
     public void applyFadeTransition(Node node, Duration duration, EventHandler<ActionEvent> event) {
         javafx.animation.FadeTransition fadeIn = new javafx.animation.FadeTransition(duration, node);
         fadeIn.setCycleCount(1);
@@ -79,21 +82,22 @@ public class LoadingController implements Initializable {
         fadeIn.setToValue(1);
         fadeIn.setAutoReverse(true);
         fadeIn.setOnFinished(event);
-        
+
         javafx.animation.FadeTransition fadeOut = new javafx.animation.FadeTransition(duration, node);
         fadeOut.setCycleCount(1);
         fadeOut.setFromValue(1);
         fadeOut.setToValue(0.8);
         fadeOut.setAutoReverse(true);
-        
+
         fadeOut.play();
         fadeOut.setOnFinished((evt) -> {
             fadeIn.play();
         });
     }
-    
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
@@ -106,5 +110,5 @@ public class LoadingController implements Initializable {
             alert.show();
         });
     }
-    
+
 }

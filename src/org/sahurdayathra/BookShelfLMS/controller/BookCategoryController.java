@@ -33,6 +33,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookCategoryBO;
 import org.sahurdayathra.BookShelfLMS.dto.BookCategoryDTO;
@@ -79,6 +81,8 @@ public class BookCategoryController implements Initializable {
     private JFXButton updateBtn;
     @FXML
     private JFXButton deleteBtn;
+
+    private static final Logger LOGGER = LogManager.getLogger(BookCategoryController.class);
 
     ObservableList<BookCategoryTM> bookCategoryTMs;
 
@@ -128,7 +132,7 @@ public class BookCategoryController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -147,7 +151,7 @@ public class BookCategoryController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -176,7 +180,7 @@ public class BookCategoryController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -205,7 +209,7 @@ public class BookCategoryController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -215,7 +219,7 @@ public class BookCategoryController implements Initializable {
                 ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.getAllBookCategories();
                 loadBookCategoryDetailTbl(bookCategoryDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -322,7 +326,7 @@ public class BookCategoryController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -367,7 +371,7 @@ public class BookCategoryController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -459,7 +463,7 @@ public class BookCategoryController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -541,7 +545,7 @@ public class BookCategoryController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -678,7 +682,7 @@ public class BookCategoryController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -708,8 +712,9 @@ public class BookCategoryController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

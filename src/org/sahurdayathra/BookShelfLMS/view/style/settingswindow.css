@@ -1,4 +1,17 @@
+.settings-backupBtn{
+    -fx-background-color: #000000;
+    -fx-background-radius: 12;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #000000;
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
+}
 
-.mainFxmlClass {
-
+.settings-backupBtn:hover{
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12;
+    -fx-text-fill: #000000;
+    -fx-border-color: #000000;
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
 }

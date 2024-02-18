@@ -1,4 +1,4 @@
-package org.sahurdayathra.BookShelfLMS.controller;
+ package org.sahurdayathra.BookShelfLMS.controller;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -10,6 +10,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 
 /**
  * FXML Controller class
@@ -22,6 +24,8 @@ public class AboutWindowController implements Initializable {
     private AnchorPane aboutWindowAnchPane;
     @FXML
     private Label copyrightLbl;
+
+    private static final Logger LOGGER = LogManager.getLogger(AboutWindowController.class);
 
     /**
      * Initializes the controller class.
@@ -39,8 +43,9 @@ public class AboutWindowController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

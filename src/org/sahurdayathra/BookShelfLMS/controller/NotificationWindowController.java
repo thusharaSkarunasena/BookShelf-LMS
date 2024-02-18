@@ -9,6 +9,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 
 /**
  * FXML Controller class
@@ -22,6 +24,8 @@ public class NotificationWindowController implements Initializable {
     @FXML
     private Label usernameTF;
 
+    private static final Logger LOGGER = LogManager.getLogger(NotificationWindowController.class);
+
     /**
      * Initializes the controller class.
      */
@@ -34,8 +38,9 @@ public class NotificationWindowController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

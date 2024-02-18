@@ -36,6 +36,8 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 
 /**
  * FXML Controller class
@@ -68,6 +70,8 @@ public class MainDashController implements Initializable {
     private Label titleLbl;
     @FXML
     private Label descriptionLbl;
+
+    private static final Logger LOGGER = LogManager.getLogger(MainDashController.class);
 
     public static boolean isFirstTime = true;
 
@@ -141,7 +145,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadUserProfileHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -150,7 +154,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadNotificationsHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -159,7 +163,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadViewMoreHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -168,7 +172,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadLogoutHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -181,7 +185,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadSettingsHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -190,7 +194,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadHelpHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -199,7 +203,7 @@ public class MainDashController implements Initializable {
                                 try {
                                     loadAboutHBoxAction();
                                 } catch (IOException ex) {
-                                    printException(ex);
+                                    logException(ex);
                                 }
                             }
                             break;
@@ -303,7 +307,7 @@ public class MainDashController implements Initializable {
                 }
             });
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
     }
@@ -609,13 +613,14 @@ public class MainDashController implements Initializable {
 
                 }
             } catch (IOException ex) {
-                printException(ex);
+                logException(ex);
             }
         }
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

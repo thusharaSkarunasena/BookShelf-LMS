@@ -28,6 +28,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookCategoryBO;
@@ -114,6 +116,8 @@ public class IssueReturnBookManagementController implements Initializable {
     @FXML
     private Label returnBooksPane_returnedDateLbl;
 
+    private static final Logger LOGGER = LogManager.getLogger(IssueReturnBookManagementController.class);
+
     BorrowBO borrowBO = (BorrowBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BORROW);
     MemberBO memberBO = (MemberBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.MEMBER);
     BookBO bookBO = (BookBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BOOK);
@@ -147,7 +151,7 @@ public class IssueReturnBookManagementController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -176,7 +180,7 @@ public class IssueReturnBookManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -205,7 +209,7 @@ public class IssueReturnBookManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -217,7 +221,7 @@ public class IssueReturnBookManagementController implements Initializable {
                     issueBooksPane_borrowIDTF.setText(borrowID);
                 });
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -330,7 +334,7 @@ public class IssueReturnBookManagementController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
         return isConfirm;
@@ -353,7 +357,7 @@ public class IssueReturnBookManagementController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
         return isTaken;
@@ -366,7 +370,7 @@ public class IssueReturnBookManagementController implements Initializable {
             issueBooksPane_admissionNoTF.setText(memberDTO.getAdmissionNO());
             issueBooksPane_memberNameTF.setText(memberDTO.getName());
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -449,7 +453,7 @@ public class IssueReturnBookManagementController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
         return isConfirm;
@@ -547,7 +551,7 @@ public class IssueReturnBookManagementController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
         return isConfirm;
@@ -590,7 +594,7 @@ public class IssueReturnBookManagementController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
 
         return isTaken;
@@ -604,7 +608,7 @@ public class IssueReturnBookManagementController implements Initializable {
             issueBooksPane_authorNameTF.setText(bookDTO.getAuthorName());
             displayIssueBooksPaneDateDetails();
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -792,7 +796,7 @@ public class IssueReturnBookManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         });
 
@@ -856,7 +860,7 @@ public class IssueReturnBookManagementController implements Initializable {
                             }
                         }
                     } catch (Exception ex) {
-                        printException(ex);
+                        logException(ex);
                     }
                     if (borrowDTO != null) {
                         displayReturnBookPaneDetails(returnBooksPane_libRegNo_num);
@@ -1028,14 +1032,15 @@ public class IssueReturnBookManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         });
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

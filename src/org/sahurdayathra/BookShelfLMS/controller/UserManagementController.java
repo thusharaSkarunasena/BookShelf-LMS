@@ -33,6 +33,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.UserBO;
@@ -82,6 +84,8 @@ public class UserManagementController implements Initializable {
     @FXML
     private JFXComboBox<String> stateComBox;
 
+    private static final Logger LOGGER = LogManager.getLogger(UserManagementController.class);
+
     ObservableList<UserTM> userTMs;
 
     UserBO userBO = (UserBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.USER);
@@ -125,7 +129,7 @@ public class UserManagementController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -154,7 +158,7 @@ public class UserManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -183,7 +187,7 @@ public class UserManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -195,7 +199,7 @@ public class UserManagementController implements Initializable {
                     userIDTF.setText(userID);
                 });
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -211,7 +215,7 @@ public class UserManagementController implements Initializable {
                 ArrayList<UserDTO> userDTOs = userBO.getAllUsers();
                 loadUserDetailsTbl(userDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -299,7 +303,7 @@ public class UserManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -333,7 +337,7 @@ public class UserManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -425,7 +429,7 @@ public class UserManagementController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -536,7 +540,7 @@ public class UserManagementController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -728,7 +732,7 @@ public class UserManagementController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -760,8 +764,9 @@ public class UserManagementController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

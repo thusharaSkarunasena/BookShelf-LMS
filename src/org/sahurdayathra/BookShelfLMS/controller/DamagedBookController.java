@@ -34,6 +34,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.DamagedBookBO;
@@ -99,6 +101,8 @@ public class DamagedBookController implements Initializable {
     @FXML
     private JFXButton clearBtn;
 
+    private static final Logger LOGGER = LogManager.getLogger(DamagedBookController.class);
+
     ObservableList<DamagedBookTM> damagedBookTMs;
 
     DamagedBookBO damagedBookBO = (DamagedBookBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.DAMAGEDBOOK);
@@ -152,7 +156,7 @@ public class DamagedBookController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -171,7 +175,7 @@ public class DamagedBookController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -200,7 +204,7 @@ public class DamagedBookController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -229,7 +233,7 @@ public class DamagedBookController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -239,7 +243,7 @@ public class DamagedBookController implements Initializable {
                 ArrayList<DamagedBookDTO> damagedBookDTOs = damagedBookBO.getAllDamagedBooks();
                 loadDamagedBookDetailsTbl(damagedBookDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -275,7 +279,7 @@ public class DamagedBookController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -324,14 +328,14 @@ public class DamagedBookController implements Initializable {
                             }
 
                         } catch (Exception ex) {
-                            printException(ex);
+                            logException(ex);
                         }
                     });
 
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -379,7 +383,7 @@ public class DamagedBookController implements Initializable {
             }
 
         } catch (Exception ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -427,7 +431,7 @@ public class DamagedBookController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
 
         });
@@ -498,14 +502,15 @@ public class DamagedBookController implements Initializable {
                     ));
                 }
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         });
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

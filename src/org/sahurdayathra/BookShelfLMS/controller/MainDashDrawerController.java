@@ -8,6 +8,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.layout.AnchorPane;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 
 /**
  * FXML Controller class
@@ -19,6 +21,8 @@ public class MainDashDrawerController implements Initializable {
     @FXML
     private AnchorPane mainDashDrawer;
 
+    private static final Logger LOGGER = LogManager.getLogger(MainDashDrawerController.class);
+
     /**
      * Initializes the controller class.
      */
@@ -29,8 +33,9 @@ public class MainDashDrawerController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

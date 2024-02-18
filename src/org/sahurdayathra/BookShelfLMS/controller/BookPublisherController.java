@@ -33,6 +33,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookPublisherBO;
 import org.sahurdayathra.BookShelfLMS.dto.BookPublisherDTO;
@@ -90,6 +92,8 @@ public class BookPublisherController implements Initializable {
     @FXML
     private JFXButton deleteBtn;
 
+    private static final Logger LOGGER = LogManager.getLogger(BookPublisherController.class);
+
     ObservableList<BookPublisherTM> bookPublisherTMs;
 
     BookPublisherBO bookPublisherBO = (BookPublisherBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BOOKPUBLISHER);
@@ -130,7 +134,7 @@ public class BookPublisherController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -149,7 +153,7 @@ public class BookPublisherController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -178,7 +182,7 @@ public class BookPublisherController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -207,7 +211,7 @@ public class BookPublisherController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -219,7 +223,7 @@ public class BookPublisherController implements Initializable {
                     bookPublisherIDTF.setText(bookPublisherID);
                 });
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -230,7 +234,7 @@ public class BookPublisherController implements Initializable {
                 ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.getAllBookPublishers();
                 loadBookPublisherDetailsTbl(bookPublisherDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -385,7 +389,7 @@ public class BookPublisherController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -450,7 +454,7 @@ public class BookPublisherController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -551,7 +555,7 @@ public class BookPublisherController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -653,7 +657,7 @@ public class BookPublisherController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -855,7 +859,7 @@ public class BookPublisherController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -889,8 +893,9 @@ public class BookPublisherController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,

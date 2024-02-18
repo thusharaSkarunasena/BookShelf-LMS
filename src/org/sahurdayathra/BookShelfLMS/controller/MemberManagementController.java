@@ -33,6 +33,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.MemberBO;
@@ -90,6 +92,8 @@ public class MemberManagementController implements Initializable {
     @FXML
     private JFXButton deleteBtn;
 
+    private static final Logger LOGGER = LogManager.getLogger(MemberManagementController.class);
+
     ObservableList<MemberTM> memberTMs;
 
     MemberBO memberBO = (MemberBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.MEMBER);
@@ -132,7 +136,7 @@ public class MemberManagementController implements Initializable {
             trans.setToX(0);
             trans.play();
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -161,7 +165,7 @@ public class MemberManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -190,7 +194,7 @@ public class MemberManagementController implements Initializable {
                 trans.play();
             }
         } catch (IOException ex) {
-            printException(ex);
+            logException(ex);
         }
     }
 
@@ -211,7 +215,7 @@ public class MemberManagementController implements Initializable {
                     });
                 }
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -222,7 +226,7 @@ public class MemberManagementController implements Initializable {
                 ArrayList<MemberDTO> memberDTOs = memberBO.getAllMembers();
                 loadMemberDetailsTbl(memberDTOs);
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -377,7 +381,7 @@ public class MemberManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -446,7 +450,7 @@ public class MemberManagementController implements Initializable {
                                 }
                             }
                         } catch (Exception ex) {
-                            printException(ex);
+                            logException(ex);
                         }
 
                         if (isAlreadyTaken) {
@@ -460,7 +464,7 @@ public class MemberManagementController implements Initializable {
                 }
 
             } catch (Exception ex) {
-                printException(ex);
+                logException(ex);
             }
         }).start();
     }
@@ -561,7 +565,7 @@ public class MemberManagementController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -655,7 +659,7 @@ public class MemberManagementController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -849,7 +853,7 @@ public class MemberManagementController implements Initializable {
                     }
 
                 } catch (Exception ex) {
-                    printException(ex);
+                    logException(ex);
                 }
             }
 
@@ -883,8 +887,9 @@ public class MemberManagementController implements Initializable {
 
     }
 
-    private void printException(Exception ex) {
-        ex.printStackTrace();
+    private void logException(Exception ex) {
+        LOGGER.error(ex);
+
         Platform.runLater(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
