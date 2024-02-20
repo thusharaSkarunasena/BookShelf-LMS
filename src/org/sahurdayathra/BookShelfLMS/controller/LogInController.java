@@ -96,6 +96,10 @@ public class LogInController implements Initializable {
             UserDTO userDTO = logInBO.getLoggedUser(username, password);
 
             if (userDTO != null) {
+                usernameTF.setText("");
+                passwordPF.setText("");
+                errorMessageLbl.setText("");
+
                 loggedDateTime = new SimpleDateFormat("dd-MM-yyyy   HH:mm:ss").format(Calendar.getInstance().getTime());
                 loggedUser = userDTO;
 
@@ -107,12 +111,11 @@ public class LogInController implements Initializable {
                 stage.centerOnScreen();
                 stage.show();
             } else {
+                usernameTF.setText("");
+                passwordPF.setText("");
                 errorMessageLbl.setText("The Username or Password you \n entered  is incorrect.");
             }
 
-            usernameTF.setText("");
-            passwordPF.setText("");
-            errorMessageLbl.setText("");
             usernameTF.requestFocus();
 
         } catch (Exception ex) {
