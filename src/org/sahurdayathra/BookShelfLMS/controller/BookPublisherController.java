@@ -374,29 +374,37 @@ public class BookPublisherController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        setBookPublisherDetailsTblLoadingStatus();
+        if (!searchBoxTF.getText().equals("") || isBookPublisherDetailsTblDataChanged) {
+            setBookPublisherDetailsTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
+                    if (searchBoxTF.getText() == null) {
                         loadAllBookPublisherDetails();
                     } else {
-                        String searchText = searchBoxTF.getText();
-
-                        ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.searchBookPublisher(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (bookPublisherDTOs.isEmpty()) {
-                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (searchBoxTF.getText().equals("")) {
+                            if (isBookPublisherDetailsTblDataChanged) {
+                                loadAllBookPublisherDetails();
                             }
-                        });
+                        } else {
+                            String searchText = searchBoxTF.getText();
 
-                        isBookPublisherDetailsTblDataChanged = true;
+                            ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.searchBookPublisher(searchText);
 
-                        loadBookPublisherDetailsTbl(bookPublisherDTOs);
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (bookPublisherDTOs.isEmpty()) {
+                                    searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadBookPublisherDetailsTbl(bookPublisherDTOs);
+
+                            isBookPublisherDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);
@@ -482,6 +490,8 @@ public class BookPublisherController implements Initializable {
             emailTF.setText("");
             contactNumberTF.setText("");
             otherDetailsTA.setText("");
+            
+            searchBoxTF.setText("");
 
             newBtn.setDisable(false);
             saveBtn.setDisable(false);

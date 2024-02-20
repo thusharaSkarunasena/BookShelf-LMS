@@ -686,29 +686,37 @@ public class BookManagementController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        setBookDetailsTblLoadingStatus();
+        if (!searchBoxTF.getText().equals("") || isBookDetailsTblDataChanged) {
+            setBookDetailsTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
+                    if (searchBoxTF.getText() == null) {
                         loadAllBookDetails();
                     } else {
-                        String searchText = searchBoxTF.getText();
-
-                        ArrayList<BookDTO> bookDTOs = bookBO.searchBook(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (bookDTOs.isEmpty()) {
-                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (searchBoxTF.getText().equals("")) {
+                            if (isBookDetailsTblDataChanged) {
+                                loadAllBookDetails();
                             }
-                        });
+                        } else {
+                            String searchText = searchBoxTF.getText();
 
-                        loadBookDetailsTbl(bookDTOs);
+                            ArrayList<BookDTO> bookDTOs = bookBO.searchBook(searchText);
 
-                        isBookDetailsTblDataChanged = true;
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (bookDTOs.isEmpty()) {
+                                    searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadBookDetailsTbl(bookDTOs);
+
+                            isBookDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);

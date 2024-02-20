@@ -291,29 +291,37 @@ public class UserManagementController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        setUserDetailsTblLoadingStatus();
+        if (!searchBoxTF.getText().equals("") || isUserDetailsTblDataChanged) {
+            setUserDetailsTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
+                    if (searchBoxTF.getText() == null) {
                         loadAllUserDetails();
                     } else {
-                        String searchText = searchBoxTF.getText();
-
-                        ArrayList<UserDTO> userDTOs = userBO.searchUser(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (userDTOs.isEmpty()) {
-                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (searchBoxTF.getText().equals("")) {
+                            if (isUserDetailsTblDataChanged) {
+                                loadAllUserDetails();
                             }
-                        });
+                        } else {
+                            String searchText = searchBoxTF.getText();
 
-                        isUserDetailsTblDataChanged = true;
+                            ArrayList<UserDTO> userDTOs = userBO.searchUser(searchText);
 
-                        loadUserDetailsTbl(userDTOs);
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (userDTOs.isEmpty()) {
+                                    searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadUserDetailsTbl(userDTOs);
+
+                            isUserDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);
@@ -364,6 +372,8 @@ public class UserManagementController implements Initializable {
             usernameTF.setText("");
             passwordTF.setText("");
             stateComBox.setValue("");
+
+            searchBoxTF.setText("");
 
             newBtn.setDisable(false);
             saveBtn.setDisable(false);

@@ -367,29 +367,37 @@ public class MemberManagementController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        setMemberDetailsTblLoadingStatus();
+        if (!searchBoxTF.getText().equals("") || isMemberDetailsTblDataChanged) {
+            setMemberDetailsTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
+                    if (searchBoxTF.getText() == null) {
                         loadAllMemberDetails();
                     } else {
-                        String searchText = searchBoxTF.getText();
-
-                        ArrayList<MemberDTO> memberDTOs = memberBO.searchMember(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (memberDTOs.isEmpty()) {
-                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (searchBoxTF.getText().equals("")) {
+                            if (isMemberDetailsTblDataChanged) {
+                                loadAllMemberDetails();
                             }
-                        });
+                        } else {
+                            String searchText = searchBoxTF.getText();
 
-                        isMemberDetailsTblDataChanged = true;
+                            ArrayList<MemberDTO> memberDTOs = memberBO.searchMember(searchText);
 
-                        loadMemberDetailsTbl(memberDTOs);
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (memberDTOs.isEmpty()) {
+                                    searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadMemberDetailsTbl(memberDTOs);
+
+                            isMemberDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);
@@ -493,6 +501,7 @@ public class MemberManagementController implements Initializable {
             addressCityTF.setText("");
             contactNumberTF.setText("");
             otherDetailsTA.setText("");
+
             searchBoxTF.setText("");
 
             newBtn.setDisable(false);

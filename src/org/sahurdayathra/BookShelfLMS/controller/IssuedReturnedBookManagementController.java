@@ -532,29 +532,37 @@ public class IssuedReturnedBookManagementController implements Initializable {
 
     @FXML
     private void notReturnedBooksPane_searchBoxTF_onKeyReleased(KeyEvent event) {
-        setNotReturnedBorrowLoadingTblStatus();
+        if (!notReturnedBooksPane_searchBoxTF.getText().equals("") || isNotReturnedBooksPaneBorrowDetailsTblDataChanged) {
+            setNotReturnedBorrowLoadingTblStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (notReturnedBooksPane_searchBoxTF.getText() == null || notReturnedBooksPane_searchBoxTF.getText().equals("")) {
+                    if (notReturnedBooksPane_searchBoxTF.getText() == null) {
                         loadAllNotReturnedBorrowDetails();
                     } else {
-                        String searchText = notReturnedBooksPane_searchBoxTF.getText();
-
-                        ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchNotReturnedBorrows(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (borrowDTOs.isEmpty()) {
-                                notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (notReturnedBooksPane_searchBoxTF.getText().equals("")) {
+                            if (isNotReturnedBooksPaneBorrowDetailsTblDataChanged) {
+                                loadAllNotReturnedBorrowDetails();
                             }
-                        });
+                        } else {
+                            String searchText = notReturnedBooksPane_searchBoxTF.getText();
 
-                        isNotReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+                            ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchNotReturnedBorrows(searchText);
 
-                        loadNotReturnedBorrowTbl(borrowDTOs);
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (borrowDTOs.isEmpty()) {
+                                    notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadNotReturnedBorrowTbl(borrowDTOs);
+
+                            isNotReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);
@@ -628,29 +636,37 @@ public class IssuedReturnedBookManagementController implements Initializable {
 
     @FXML
     private void returnedBooksPane_searchBoxTF_onKeyReleased(KeyEvent event) {
-        setReturnedBorrowTblLoadingStatus();
+        if (!returnedBooksPane_searchBoxTF.getText().equals("") || isReturnedBooksPaneBorrowDetailsTblDataChanged) {
+            setReturnedBorrowTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (returnedBooksPane_searchBoxTF.getText() == null || returnedBooksPane_searchBoxTF.getText().equals("")) {
+                    if (returnedBooksPane_searchBoxTF.getText() == null) {
                         loadAllReturnedBorrowDetails();
                     } else {
-                        String searchText = returnedBooksPane_searchBoxTF.getText();
-
-                        ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchReturnedBorrows(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (borrowDTOs.isEmpty()) {
-                                returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (returnedBooksPane_searchBoxTF.getText().equals("")) {
+                            if (isReturnedBooksPaneBorrowDetailsTblDataChanged) {
+                                loadAllReturnedBorrowDetails();
                             }
-                        });
+                        } else {
+                            String searchText = returnedBooksPane_searchBoxTF.getText();
 
-                        isReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+                            ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchReturnedBorrows(searchText);
 
-                        loadReturnedBorrowTbl(borrowDTOs);
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (borrowDTOs.isEmpty()) {
+                                    returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadReturnedBorrowTbl(borrowDTOs);
+
+                            isReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);

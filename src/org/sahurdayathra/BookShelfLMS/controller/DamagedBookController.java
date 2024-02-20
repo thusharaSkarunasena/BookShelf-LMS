@@ -262,32 +262,38 @@ public class DamagedBookController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        setDamagedBookDetailsTblLoadingStatus();
+        if (!searchBoxTF.getText().equals("") || isDamagedBookDetailsTblDataChanged) {
+            setDamagedBookDetailsTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-
-                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
+                    if (searchBoxTF.getText() == null) {
                         loadAllDamagedBookDetails();
                     } else {
-                        String searchText = searchBoxTF.getText();
-
-                        ArrayList<DamagedBookDTO> damagedBookDTOs = damagedBookBO.searchDamagedBook(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (damagedBookDTOs.isEmpty()) {
-                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (searchBoxTF.getText().equals("")) {
+                            if (isDamagedBookDetailsTblDataChanged) {
+                                loadAllDamagedBookDetails();
                             }
-                        });
+                        } else {
+                            String searchText = searchBoxTF.getText();
 
-                        isDamagedBookDetailsTblDataChanged = true;
+                            ArrayList<DamagedBookDTO> damagedBookDTOs = damagedBookBO.searchDamagedBook(searchText);
 
-                        loadDamagedBookDetailsTbl(damagedBookDTOs);
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (damagedBookDTOs.isEmpty()) {
+                                    searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadDamagedBookDetailsTbl(damagedBookDTOs);
+
+                            isDamagedBookDetailsTblDataChanged = true;
+                        }
                     }
-
                 } catch (Exception ex) {
                     logException(ex);
                 }

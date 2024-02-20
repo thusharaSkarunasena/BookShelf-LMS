@@ -312,29 +312,37 @@ public class BookCategoryController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        setBookCategoryDetailTblLoadingStatus();
+        if (!searchBoxTF.getText().equals("") || isBookCategoryDetailsTblDataChanged) {
+            setBookCategoryDetailTblLoadingStatus();
+        }
 
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
+                    if (searchBoxTF.getText() == null) {
                         loadAllBookCategoryDetails();
                     } else {
-                        String searchText = searchBoxTF.getText();
-
-                        ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.searchBookCategory(searchText);
-
-                        ThreadUtil.executeTaskOnUiThread(() -> {
-                            if (bookCategoryDTOs.isEmpty()) {
-                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                            } else {
-                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        if (searchBoxTF.getText().equals("")) {
+                            if (isBookCategoryDetailsTblDataChanged) {
+                                loadAllBookCategoryDetails();
                             }
-                        });
+                        } else {
+                            String searchText = searchBoxTF.getText();
 
-                        loadBookCategoryDetailTbl(bookCategoryDTOs);
+                            ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.searchBookCategory(searchText);
 
-                        isBookCategoryDetailsTblDataChanged = true;
+                            ThreadUtil.executeTaskOnUiThread(() -> {
+                                if (bookCategoryDTOs.isEmpty()) {
+                                    searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                                } else {
+                                    searchBoxTF.setStyle("-fx-text-fill: #000000");
+                                }
+                            });
+
+                            loadBookCategoryDetailTbl(bookCategoryDTOs);
+
+                            isBookCategoryDetailsTblDataChanged = true;
+                        }
                     }
                 } catch (Exception ex) {
                     logException(ex);
@@ -398,6 +406,8 @@ public class BookCategoryController implements Initializable {
             bookCatCode_num_TF.setPromptText("123");
             categoryNameTF.setText("");
             otherDetailsTA.setText("");
+
+            searchBoxTF.setText("");
 
             if (LogInController.loggedUser.getState().equals("admin") | LogInController.loggedUser.getState().equals("superadmin")) {
                 newBtn.setDisable(false);
