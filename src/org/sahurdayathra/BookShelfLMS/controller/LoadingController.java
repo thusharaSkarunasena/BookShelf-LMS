@@ -11,10 +11,8 @@ import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -25,6 +23,7 @@ import javafx.util.Duration;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.db.DBConnection;
+import org.sahurdayathra.BookShelfLMS.scene.SceneFactory;
 import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
@@ -56,16 +55,15 @@ public class LoadingController implements Initializable {
             logException(ex);
         }
 
-        applyFadeTransition(loadingAnchPane, Duration.seconds(3), (evt) -> {
+        applyFadeTransition(loadingAnchPane, Duration.seconds(2), (evt) -> {
             try {
-                Parent root = FXMLLoader.load(getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"));
-                Scene temp = new Scene(root);
+                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
                 Stage stage = (Stage) this.loadingAnchPane.getScene().getWindow();
-                stage.setScene(temp);
+                stage.setScene(scene);
                 stage.centerOnScreen();
 
-                TranslateTransition trans = new TranslateTransition(Duration.millis(300), temp.getRoot());
-                trans.setFromY(-temp.getHeight());
+                TranslateTransition trans = new TranslateTransition(Duration.millis(300), scene.getRoot());
+                trans.setFromY(-scene.getHeight());
                 trans.setToY(0);
                 trans.play();
 

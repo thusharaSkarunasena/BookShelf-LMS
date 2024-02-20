@@ -14,9 +14,7 @@ import javafx.animation.TranslateTransition;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -42,6 +40,7 @@ import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.UserBO;
 import org.sahurdayathra.BookShelfLMS.dto.BorrowDTO;
 import org.sahurdayathra.BookShelfLMS.dto.UserDTO;
+import org.sahurdayathra.BookShelfLMS.scene.SceneFactory;
 import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
 import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 import org.sahurdayathra.BookShelfLMS.view.util.tblmodel.UserTM;
@@ -121,8 +120,7 @@ public class UserManagementController implements Initializable {
     @FXML
     private void homeHBox_onMouseClicked(MouseEvent event) {
         try {
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MAIN_DASH);
             Stage stage = (Stage) this.userManagementAnchPane.getScene().getWindow();
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -142,8 +140,7 @@ public class UserManagementController implements Initializable {
         try {
             if (!MainDashController.isShownViewMoreWindow) {
                 MainDashController.isShownViewMoreWindow = true;
-                Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/viewMoreWindow.fxml"));
-                Scene scene = new Scene(root);
+                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.VIEW_MORE);
                 Stage stage = new Stage();
                 stage.setScene(scene);
                 stage.setTitle("View More");
@@ -171,8 +168,7 @@ public class UserManagementController implements Initializable {
         try {
             if (!MainDashController.isShownHelpWindow) {
                 MainDashController.isShownHelpWindow = true;
-                Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/helpWindow.fxml"));
-                Scene scene = new Scene(root);
+                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.HELP);
                 Stage stage = new Stage();
                 stage.setScene(scene);
                 stage.setTitle("Help");
@@ -528,8 +524,7 @@ public class UserManagementController implements Initializable {
 
                                     MainDashController.isFirstTime = true;
 
-                                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"));
-                                    Scene scene = new Scene(root);
+                                    Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
                                     Stage stage = (Stage) this.userManagementAnchPane.getScene().getWindow();
                                     stage.setScene(scene);
                                     stage.centerOnScreen();
@@ -718,8 +713,7 @@ public class UserManagementController implements Initializable {
                                         if (LogInController.loggedUser.getUserID().equals(userID)) {
                                             MainDashController.isFirstTime = true;
 
-                                            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"));
-                                            Scene scene = new Scene(root);
+                                            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
                                             Stage stage = (Stage) this.userManagementAnchPane.getScene().getWindow();
                                             stage.setScene(scene);
                                             stage.centerOnScreen();

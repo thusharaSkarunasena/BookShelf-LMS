@@ -8,8 +8,6 @@ import java.util.Scanner;
 import javafx.animation.FadeTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -20,13 +18,14 @@ import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
+import org.sahurdayathra.BookShelfLMS.scene.SceneFactory;
 
 /**
  *
  * @author Thushara Supun
  */
 public class StartUp extends Application {
-    
+
     private static final Logger LOGGER = LogManager.getLogger(StartUp.class);
 
     @Override
@@ -73,15 +72,14 @@ public class StartUp extends Application {
 //            ex.printStackTrace();
 //        }
 //        
-        Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/loading.fxml"));
-        Scene temp = new Scene(root);
-        primaryStage.setScene(temp);
+        Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOADING);
+        primaryStage.setScene(scene);
         primaryStage.getIcons().add(new Image("org/sahurdayathra/BookShelfLMS/asset/BookShelf_png.png"));
         primaryStage.setTitle(" BookShelf LMS ~ Sahurda Yathra ");
         primaryStage.centerOnScreen();
         primaryStage.setResizable(false);
         primaryStage.show();
-        
+
         LOGGER.info("Application Started...");
 
         primaryStage.setOnCloseRequest((WindowEvent event) -> {
@@ -102,7 +100,7 @@ public class StartUp extends Application {
             }
         });
 
-        FadeTransition trans = new FadeTransition(Duration.millis(1000), root);
+        FadeTransition trans = new FadeTransition(Duration.millis(1000), scene.getRoot());
         trans.setFromValue(0.02);
         trans.setToValue(1);
         trans.play();

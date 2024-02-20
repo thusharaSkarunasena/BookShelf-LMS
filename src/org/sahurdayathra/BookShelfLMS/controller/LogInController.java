@@ -11,9 +11,7 @@ import java.util.Calendar;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -25,6 +23,7 @@ import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.LogInBO;
 import org.sahurdayathra.BookShelfLMS.dto.UserDTO;
+import org.sahurdayathra.BookShelfLMS.scene.SceneFactory;
 import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
@@ -102,18 +101,19 @@ public class LogInController implements Initializable {
 
                 LOGGER.info("User '" + userDTO.getName() + "' Logged In.");
 
-                Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"));
-                Scene scene = new Scene(root);
+                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MAIN_DASH);
                 Stage stage = (Stage) this.logInAnchPane.getScene().getWindow();
                 stage.setScene(scene);
                 stage.centerOnScreen();
                 stage.show();
             } else {
                 errorMessageLbl.setText("The Username or Password you \n entered  is incorrect.");
-                usernameTF.setText("");
-                passwordPF.setText("");
-                usernameTF.requestFocus();
             }
+
+            usernameTF.setText("");
+            passwordPF.setText("");
+            errorMessageLbl.setText("");
+            usernameTF.requestFocus();
 
         } catch (Exception ex) {
             logException(ex);

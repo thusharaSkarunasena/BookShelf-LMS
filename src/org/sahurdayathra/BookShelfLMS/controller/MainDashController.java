@@ -22,7 +22,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -40,6 +39,7 @@ import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
+import org.sahurdayathra.BookShelfLMS.scene.SceneFactory;
 import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
@@ -315,8 +315,7 @@ public class MainDashController implements Initializable {
     private void loadUserProfileHBoxAction() throws IOException {
         if (!isShownUserProfileWindow) {
             isShownUserProfileWindow = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userProfileWindow.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.USER_PROFILE);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("User Profile");
@@ -339,8 +338,7 @@ public class MainDashController implements Initializable {
     private void loadNotificationsHBoxAction() throws IOException {
         if (!isShownNotificationWindow) {
             isShownNotificationWindow = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/notificationWindow.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.NOTIFICATION);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("Notification");
@@ -363,8 +361,7 @@ public class MainDashController implements Initializable {
     private void loadViewMoreHBoxAction() throws IOException {
         if (!isShownViewMoreWindow) {
             isShownViewMoreWindow = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/viewMoreWindow.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.VIEW_MORE);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("View More");
@@ -400,8 +397,7 @@ public class MainDashController implements Initializable {
 
         if (action.get() == ButtonType.OK) {
             isFirstTime = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
             Stage stage = (Stage) this.mainDashAnchPane.getScene().getWindow();
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -437,8 +433,7 @@ public class MainDashController implements Initializable {
     private void loadSettingsHBoxAction() throws IOException {
         if (!isShownSettingsWindow) {
             isShownSettingsWindow = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/settingsWindow.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.SETTINGS);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("Settings");
@@ -461,8 +456,7 @@ public class MainDashController implements Initializable {
     private void loadHelpHBoxAction() throws IOException {
         if (!isShownHelpWindow) {
             isShownHelpWindow = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/helpWindow.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.HELP);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("Help");
@@ -485,8 +479,7 @@ public class MainDashController implements Initializable {
     private void loadAboutHBoxAction() throws IOException {
         if (!isShownAboutWindow) {
             isShownAboutWindow = true;
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/aboutWindow.fxml"));
-            Scene scene = new Scene(root);
+            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.ABOUT);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("About");
@@ -569,26 +562,26 @@ public class MainDashController implements Initializable {
             try {
                 ImageView icon = (ImageView) event.getSource();
 
-                Parent root = null;
+                Scene scene = null;
 
                 switch (icon.getId()) {
                     case "memberIcon":
-                        root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/memberManagement.fxml"));
+                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MEMBER_MANAGEMENT);
                         break;
                     case "booksIcon":
-                        root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookManagement.fxml"));
+                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.BOOK_MANAGEMENT);
                         break;
                     case "issueReturnBookIcon":
-                        root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issueReturnBookManagement.fxml"));
+                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.ISSUE_RETURN_BOOK_MANAGEMENT);
                         break;
                     case "issuedReturnedBookIcon":
-                        root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issuedReturnedBookManagement.fxml"));
+                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.ISSUED_RETURNED_BOOK_MANAGEMENT);
                         break;
                     case "userIcon":
                         if (LogInController.loggedUser.getState().equals("admin") | LogInController.loggedUser.getState().equals("superadmin")) {
-                            root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userManagement.fxml"));
+                            scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.USER_MANAGEMENT);
                         } else {
-                            root = null;
+                            scene = null;
                             Alert alert = new Alert(
                                     Alert.AlertType.NONE,
                                     "\n Only Admins of this System Can Access User Accounts and Modify Accounts. \n",
@@ -600,8 +593,7 @@ public class MainDashController implements Initializable {
                         break;
                 }
 
-                if (root != null) {
-                    Scene scene = new Scene(root);
+                if (scene != null) {
                     Stage stage = (Stage) this.mainDashAnchPane.getScene().getWindow();
                     stage.setScene(scene);
                     stage.centerOnScreen();
