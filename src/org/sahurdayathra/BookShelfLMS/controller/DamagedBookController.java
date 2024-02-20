@@ -268,7 +268,7 @@ public class DamagedBookController implements Initializable {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
 
-                    if (searchBoxTF.getText() == null) {
+                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
                         loadAllDamagedBookDetails();
                     } else {
                         String searchText = searchBoxTF.getText();

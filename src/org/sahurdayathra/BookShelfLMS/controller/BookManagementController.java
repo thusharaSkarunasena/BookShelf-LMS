@@ -691,7 +691,7 @@ public class BookManagementController implements Initializable {
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null) {
+                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
                         loadAllBookDetails();
                     } else {
                         String searchText = searchBoxTF.getText();

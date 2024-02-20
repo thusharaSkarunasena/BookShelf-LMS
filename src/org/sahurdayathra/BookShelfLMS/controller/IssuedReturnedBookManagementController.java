@@ -537,7 +537,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (notReturnedBooksPane_searchBoxTF.getText() == null) {
+                    if (notReturnedBooksPane_searchBoxTF.getText() == null || notReturnedBooksPane_searchBoxTF.getText().equals("")) {
                         loadAllNotReturnedBorrowDetails();
                     } else {
                         String searchText = notReturnedBooksPane_searchBoxTF.getText();
@@ -633,7 +633,7 @@ public class IssuedReturnedBookManagementController implements Initializable {
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (returnedBooksPane_searchBoxTF.getText() == null) {
+                    if (returnedBooksPane_searchBoxTF.getText() == null || returnedBooksPane_searchBoxTF.getText().equals("")) {
                         loadAllReturnedBorrowDetails();
                     } else {
                         String searchText = returnedBooksPane_searchBoxTF.getText();

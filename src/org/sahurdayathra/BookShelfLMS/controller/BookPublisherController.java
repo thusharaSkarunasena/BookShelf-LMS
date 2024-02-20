@@ -379,7 +379,7 @@ public class BookPublisherController implements Initializable {
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null) {
+                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
                         loadAllBookPublisherDetails();
                     } else {
                         String searchText = searchBoxTF.getText();

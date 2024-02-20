@@ -296,7 +296,7 @@ public class UserManagementController implements Initializable {
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null) {
+                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
                         loadAllUserDetails();
                     } else {
                         String searchText = searchBoxTF.getText();

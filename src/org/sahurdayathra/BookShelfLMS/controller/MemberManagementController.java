@@ -372,7 +372,7 @@ public class MemberManagementController implements Initializable {
         ThreadUtil.executeTaskOnSeperateThread(() -> {
             taskTimerUtil.startTaskTimer(() -> {
                 try {
-                    if (searchBoxTF.getText() == null) {
+                    if (searchBoxTF.getText() == null || searchBoxTF.getText().equals("")) {
                         loadAllMemberDetails();
                     } else {
                         String searchText = searchBoxTF.getText();
