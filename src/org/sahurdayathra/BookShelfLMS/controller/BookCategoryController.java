@@ -4,12 +4,13 @@ import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTextArea;
 import com.jfoenix.controls.JFXTextField;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -30,6 +31,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
@@ -38,6 +40,8 @@ import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookCategoryBO;
 import org.sahurdayathra.BookShelfLMS.dto.BookCategoryDTO;
+import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 import org.sahurdayathra.BookShelfLMS.view.util.tblmodel.BookCategoryTM;
 
 /**
@@ -84,26 +88,25 @@ public class BookCategoryController implements Initializable {
 
     private static final Logger LOGGER = LogManager.getLogger(BookCategoryController.class);
 
+    private TaskTimerUtil taskTimerUtil = new TaskTimerUtil();
+
     ObservableList<BookCategoryTM> bookCategoryTMs;
 
     BookCategoryBO bookCategoryBO = (BookCategoryBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BOOKCATEGORY);
+
+    private Boolean isBookCategoryDetailsTblDataChanged = true;
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         bookCategoryDetailsTbl.getColumns().get(0).setStyle("-fx-alignment:center");
         bookCategoryDetailsTbl.getColumns().get(1).setStyle("-fx-alignment:center");
         bookCategoryDetailsTbl.getColumns().get(2).setStyle("-fx-alignment:center");
         bookCategoryDetailsTbl.getColumns().get(0).setCellValueFactory(new PropertyValueFactory<>("bookCategoryCode"));
         bookCategoryDetailsTbl.getColumns().get(1).setCellValueFactory(new PropertyValueFactory<>("categoryName"));
         bookCategoryDetailsTbl.getColumns().get(2).setCellValueFactory(new PropertyValueFactory<>("otherDetails"));
-
-        newBtn.fire();
 
         if (!(LogInController.loggedUser.getState().equals("superadmin") | LogInController.loggedUser.getState().equals("admin"))) {
             Alert alert = new Alert(
@@ -115,6 +118,7 @@ public class BookCategoryController implements Initializable {
             alert.show();
         }
 
+        newBtn.fire();
     }
 
     @FXML
@@ -214,14 +218,22 @@ public class BookCategoryController implements Initializable {
     }
 
     private void loadAllBookCategoryDetails() {
-        new Thread(() -> {
-            try {
-                ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.getAllBookCategories();
-                loadBookCategoryDetailTbl(bookCategoryDTOs);
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        if (isBookCategoryDetailsTblDataChanged) {
+            setBookCategoryDetailTblLoadingStatus();
+
+            ThreadUtil.executeTaskOnSeperateThread(() -> {
+                taskTimerUtil.startTaskTimer(() -> {
+                    try {
+                        ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.getAllBookCategories();
+                        loadBookCategoryDetailTbl(bookCategoryDTOs);
+                    } catch (Exception ex) {
+                        logException(ex);
+                    }
+                }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+            });
+
+            isBookCategoryDetailsTblDataChanged = false;
+        }
     }
 
     @FXML
@@ -302,95 +314,93 @@ public class BookCategoryController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        new Thread(() -> {
-            try {
+        setBookCategoryDetailTblLoadingStatus();
 
-                if (searchBoxTF.getText() == null) {
-                    loadAllBookCategoryDetails();
-                } else {
-                    String searchText = searchBoxTF.getText();
-
-                    ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.searchBookCategory(searchText);
-
-                    if (bookCategoryDTOs.isEmpty()) {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                        });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    if (searchBoxTF.getText() == null) {
                         loadAllBookCategoryDetails();
                     } else {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #000000");
-                        });
-                        loadBookCategoryDetailTbl(bookCategoryDTOs);
-                    }
-                }
+                        String searchText = searchBoxTF.getText();
 
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+                        ArrayList<BookCategoryDTO> bookCategoryDTOs = bookCategoryBO.searchBookCategory(searchText);
+
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            if (bookCategoryDTOs.isEmpty()) {
+                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                            } else {
+                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                            }
+                        });
+
+                        loadBookCategoryDetailTbl(bookCategoryDTOs);
+
+                        isBookCategoryDetailsTblDataChanged = true;
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
+                }
+            }, taskTimerUtil.TASK_DELAY_MILLS_LONG);
+        });
     }
 
     @FXML
     private void bookCategoryDetailsTbl_onMouseClicked(MouseEvent event) {
-        new Thread(() -> {
-            try {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    BookCategoryTM bookCategoryTM = bookCategoryDetailsTbl.getSelectionModel().getSelectedItem();
 
-                BookCategoryTM bookCategoryTM = bookCategoryDetailsTbl.getSelectionModel().getSelectedItem();
+                    if (bookCategoryTM != null) {
 
-                if (bookCategoryTM != null) {
+                        String bookCategoryCode = bookCategoryTM.getBookCategoryCode();
 
-                    String bookCategoryCode = bookCategoryTM.getBookCategoryCode();
+                        BookCategoryDTO bookCategoryDTO = bookCategoryBO.getBookCategory(bookCategoryCode);
 
-                    BookCategoryDTO bookCategoryDTO = bookCategoryBO.getBookCategory(bookCategoryCode);
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            String bookCatCode = bookCategoryDTO.getBookCategoryCode();
+                            bookCatCode_txt_TF.setText(bookCatCode.substring(0, 3));
+                            bookCatCode_num_TF.setText(bookCatCode.substring(4, 7));
+                            categoryNameTF.setText(bookCategoryDTO.getCategoryName());
+                            if (bookCategoryDTO.getOtherDetails() == null) {
+                                otherDetailsTA.setText("");
+                            } else {
+                                otherDetailsTA.setText(bookCategoryDTO.getOtherDetails());
+                            }
 
-                    Platform.runLater(() -> {
-                        String bookCatCode = bookCategoryDTO.getBookCategoryCode();
-                        bookCatCode_txt_TF.setText(bookCatCode.substring(0, 3));
-                        bookCatCode_num_TF.setText(bookCatCode.substring(4, 7));
-                        categoryNameTF.setText(bookCategoryDTO.getCategoryName());
-                        if (bookCategoryDTO.getOtherDetails() == null) {
-                            otherDetailsTA.setText("");
-                        } else {
-                            otherDetailsTA.setText(bookCategoryDTO.getOtherDetails());
-                        }
+                            if (LogInController.loggedUser.getState().equals("admin") | LogInController.loggedUser.getState().equals("superadmin")) {
+                                newBtn.setDisable(false);
+                                saveBtn.setDisable(true);
+                                updateBtn.setDisable(false);
+                                deleteBtn.setDisable(false);
+                            } else {
+                                newBtn.setDisable(false);
+                                saveBtn.setDisable(true);
+                                updateBtn.setDisable(true);
+                                deleteBtn.setDisable(true);
+                            }
+                        });
 
-                        if (LogInController.loggedUser.getState().equals("admin") | LogInController.loggedUser.getState().equals("superadmin")) {
-                            newBtn.setDisable(false);
-                            saveBtn.setDisable(true);
-                            updateBtn.setDisable(false);
-                            deleteBtn.setDisable(false);
-                        } else {
-                            newBtn.setDisable(false);
-                            saveBtn.setDisable(true);
-                            updateBtn.setDisable(true);
-                            deleteBtn.setDisable(true);
-                        }
-                    });
-
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     @FXML
     private void newBtn_onAction(ActionEvent event) {
 
-        bookCatCode_txt_TF.setText("");
-        bookCatCode_num_TF.setText("");
-        bookCatCode_txt_TF.setPromptText("ABC");
-        bookCatCode_num_TF.setPromptText("123");
-        categoryNameTF.setText("");
-        otherDetailsTA.setText("");
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            bookCatCode_txt_TF.setText("");
+            bookCatCode_num_TF.setText("");
+            bookCatCode_txt_TF.setPromptText("ABC");
+            bookCatCode_num_TF.setPromptText("123");
+            categoryNameTF.setText("");
+            otherDetailsTA.setText("");
 
-        loadAllBookCategoryDetails();
-
-        bookCatCode_txt_TF.requestFocus();
-
-        Platform.runLater(() -> {
             if (LogInController.loggedUser.getState().equals("admin") | LogInController.loggedUser.getState().equals("superadmin")) {
                 newBtn.setDisable(false);
                 saveBtn.setDisable(false);
@@ -404,12 +414,16 @@ public class BookCategoryController implements Initializable {
             }
         });
 
+        loadAllBookCategoryDetails();
+
+        bookCatCode_txt_TF.requestFocus();
+
     }
 
     @FXML
     private void saveBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -453,6 +467,7 @@ public class BookCategoryController implements Initializable {
                                 "Book Category '" + bookCategoryDTO.getBookCategoryCode() + "' has been Saved Successfully.",
                                 ButtonType.OK
                         ).show();
+                        isBookCategoryDetailsTblDataChanged = true;
                         newBtn.fire();
                     } else {
                         new Alert(
@@ -474,7 +489,7 @@ public class BookCategoryController implements Initializable {
     @FXML
     private void updateBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -532,6 +547,7 @@ public class BookCategoryController implements Initializable {
                                         "Book Category '" + bookCategoryDTO.getBookCategoryCode() + "' has been Updated Successfully.",
                                         ButtonType.OK
                                 ).show();
+                                isBookCategoryDetailsTblDataChanged = true;
                                 newBtn.fire();
                             } else {
                                 new Alert(
@@ -616,7 +632,7 @@ public class BookCategoryController implements Initializable {
     @FXML
     private void deleteBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             boolean isAlreadyHave = false;
 
             bookCategoryTMs = bookCategoryDetailsTbl.getItems();
@@ -670,6 +686,7 @@ public class BookCategoryController implements Initializable {
                                         "Book Category '" + bookCategoryCode + "' has been Deleted Successfully.",
                                         ButtonType.OK
                                 ).show();
+                                isBookCategoryDetailsTblDataChanged = true;
                                 newBtn.fire();
                             } else {
                                 new Alert(
@@ -690,35 +707,75 @@ public class BookCategoryController implements Initializable {
 
     }
 
-    private void loadBookCategoryDetailTbl(ArrayList<BookCategoryDTO> bookCategoryDTOs) {
+    private void setBookCategoryDetailTblLoadingStatus() {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                countLbl.setText("loading");
 
-        Platform.runLater(() -> {
-            countLbl.setText(Integer.toString(bookCategoryDTOs.size()));
+                bookCategoryDetailsTbl.getItems().clear();
 
-            bookCategoryTMs = bookCategoryDetailsTbl.getItems();
-            bookCategoryDetailsTbl.getItems().clear();
-
-            bookCategoryTMs.removeAll(bookCategoryTMs);
-            bookCategoryTMs.clear();
-
-            for (BookCategoryDTO bookCategoryDTO : bookCategoryDTOs) {
-                bookCategoryTMs.add(new BookCategoryTM(
-                        bookCategoryDTO.getBookCategoryCode(),
-                        bookCategoryDTO.getCategoryName(),
-                        bookCategoryDTO.getOtherDetails()
-                ));
+                StackPane stackPane = new StackPane();
+                Label label = new Label("Loading...");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                bookCategoryDetailsTbl.setPlaceholder(stackPane);
+            } catch (Exception ex) {
+                logException(ex);
             }
         });
+    }
 
+    private void loadBookCategoryDetailTbl(ArrayList<BookCategoryDTO> bookCategoryDTOs) {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                if (bookCategoryDTOs.isEmpty()) {
+                    countLbl.setText("0");
+
+                    StackPane stackPane = new StackPane();
+                    Label label = new Label("No Data");
+                    label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                    stackPane.getChildren().add(label);
+                    bookCategoryDetailsTbl.setPlaceholder(stackPane);
+                } else {
+                    countLbl.setText(Integer.toString(bookCategoryDTOs.size()));
+
+                    bookCategoryTMs = bookCategoryDetailsTbl.getItems();
+                    bookCategoryDetailsTbl.getItems().clear();
+
+                    bookCategoryTMs.removeAll(bookCategoryTMs);
+                    bookCategoryTMs.clear();
+
+                    for (BookCategoryDTO bookCategoryDTO : bookCategoryDTOs) {
+                        bookCategoryTMs.add(new BookCategoryTM(
+                                bookCategoryDTO.getBookCategoryCode(),
+                                bookCategoryDTO.getCategoryName(),
+                                bookCategoryDTO.getOtherDetails()
+                        ));
+                    }
+
+                    bookCategoryDetailsTbl.setPlaceholder(null);
+                }
+            } catch (Exception ex) {
+                logException(ex);
+            }
+        });
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

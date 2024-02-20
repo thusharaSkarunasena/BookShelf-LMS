@@ -4,12 +4,13 @@ import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXDatePicker;
 import com.jfoenix.controls.JFXTextField;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -29,6 +30,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
@@ -40,6 +42,8 @@ import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.MemberBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.UserBO;
 import org.sahurdayathra.BookShelfLMS.dto.BorrowDTO;
+import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 import org.sahurdayathra.BookShelfLMS.view.util.tblmodel.BorrowTM;
 
 /**
@@ -108,6 +112,8 @@ public class IssuedReturnedBookManagementController implements Initializable {
 
     private static final Logger LOGGER = LogManager.getLogger(IssuedReturnedBookManagementController.class);
 
+    private TaskTimerUtil taskTimerUtil = new TaskTimerUtil();
+
     ObservableList<BorrowTM> notReturnedBooksBorrowTMs;
     ObservableList<BorrowTM> returnedBooksBorrowTMs;
 
@@ -116,14 +122,14 @@ public class IssuedReturnedBookManagementController implements Initializable {
     BookBO bookBO = (BookBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BOOK);
     UserBO userBO = (UserBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.USER);
 
+    private Boolean isNotReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+    private Boolean isReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         notReturnedBooksPane_borrowDetailsTbl.getColumns().get(0).setStyle("-fx-alignment:center");
         notReturnedBooksPane_borrowDetailsTbl.getColumns().get(1).setStyle("-fx-alignment:center");
         notReturnedBooksPane_borrowDetailsTbl.getColumns().get(2).setStyle("-fx-alignment:center");
@@ -292,63 +298,139 @@ public class IssuedReturnedBookManagementController implements Initializable {
     }
 
     private void loadAllNotReturnedBorrowDetails() {
-        new Thread(() -> {
+        if (isNotReturnedBooksPaneBorrowDetailsTblDataChanged) {
+            setNotReturnedBorrowLoadingTblStatus();
+
+            ThreadUtil.executeTaskOnSeperateThread(() -> {
+                taskTimerUtil.startTaskTimer(() -> {
+                    try {
+                        ArrayList<BorrowDTO> borrowDTOs = borrowBO.getNotReturnedBorrows();
+                        loadNotReturnedBorrowTbl(borrowDTOs);
+                    } catch (Exception ex) {
+                        logException(ex);
+                    }
+                }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+            });
+
+            isNotReturnedBooksPaneBorrowDetailsTblDataChanged = false;
+        }
+    }
+
+    private void setNotReturnedBorrowLoadingTblStatus() {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             try {
-                ArrayList<BorrowDTO> borrowDTOs = borrowBO.getNotReturnedBorrows();
-                loadNotReturnedBorrowTbl(borrowDTOs);
+                notReturnedBooksPane_countLbl.setText("loading");
+
+                notReturnedBooksPane_borrowDetailsTbl.getItems().clear();
+
+                StackPane stackPane = new StackPane();
+                Label label = new Label("Loading...");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                notReturnedBooksPane_borrowDetailsTbl.setPlaceholder(stackPane);
             } catch (Exception ex) {
                 logException(ex);
             }
-        }).start();
+        });
     }
 
     private void loadNotReturnedBorrowTbl(ArrayList<BorrowDTO> borrowDTOs) {
-        Platform.runLater(() -> {
-            notReturnedBooksPane_countLbl.setText(Integer.toString(borrowDTOs.size()));
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            if (borrowDTOs.isEmpty()) {
+                notReturnedBooksPane_countLbl.setText("0");
 
-            notReturnedBooksBorrowTMs = notReturnedBooksPane_borrowDetailsTbl.getItems();
-            notReturnedBooksPane_borrowDetailsTbl.getItems().clear();
+                StackPane stackPane = new StackPane();
+                Label label = new Label("No Data");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                notReturnedBooksPane_borrowDetailsTbl.setPlaceholder(stackPane);
+            } else {
+                notReturnedBooksPane_countLbl.setText(Integer.toString(borrowDTOs.size()));
 
-            notReturnedBooksBorrowTMs.removeAll(notReturnedBooksBorrowTMs);
-            notReturnedBooksBorrowTMs.clear();
+                notReturnedBooksBorrowTMs = notReturnedBooksPane_borrowDetailsTbl.getItems();
+                notReturnedBooksPane_borrowDetailsTbl.getItems().clear();
 
-            for (BorrowDTO borrowDTO : borrowDTOs) {
-                notReturnedBooksBorrowTMs.add(new BorrowTM(
-                        borrowDTO.getBorrowID(),
-                        borrowDTO.getLibRegNO(),
-                        borrowDTO.getBookCode()
-                ));
+                notReturnedBooksBorrowTMs.removeAll(notReturnedBooksBorrowTMs);
+                notReturnedBooksBorrowTMs.clear();
+
+                for (BorrowDTO borrowDTO : borrowDTOs) {
+                    notReturnedBooksBorrowTMs.add(new BorrowTM(
+                            borrowDTO.getBorrowID(),
+                            borrowDTO.getLibRegNO(),
+                            borrowDTO.getBookCode()
+                    ));
+                }
+
+                notReturnedBooksPane_borrowDetailsTbl.setPlaceholder(null);
             }
         });
     }
 
     private void loadAllReturnedBorrowDetails() {
-        new Thread(() -> {
+        if (isReturnedBooksPaneBorrowDetailsTblDataChanged) {
+            setReturnedBorrowTblLoadingStatus();
+
+            ThreadUtil.executeTaskOnSeperateThread(() -> {
+                taskTimerUtil.startTaskTimer(() -> {
+                    try {
+                        ArrayList<BorrowDTO> borrowDTOs = borrowBO.getReturnedBorrows();
+                        loadReturnedBorrowTbl(borrowDTOs);
+                    } catch (Exception ex) {
+                        logException(ex);
+                    }
+                }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+            });
+
+            isReturnedBooksPaneBorrowDetailsTblDataChanged = false;
+        }
+    }
+
+    private void setReturnedBorrowTblLoadingStatus() {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             try {
-                ArrayList<BorrowDTO> borrowDTOs = borrowBO.getReturnedBorrows();
-                loadReturnedBorrowTbl(borrowDTOs);
+                returnedBooksPane_countLbl.setText("loading");
+
+                returnedBooksPane_borrowDetailsTbl.getItems().clear();
+
+                StackPane stackPane = new StackPane();
+                Label label = new Label("Loading...");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                returnedBooksPane_borrowDetailsTbl.setPlaceholder(stackPane);
             } catch (Exception ex) {
                 logException(ex);
             }
-        }).start();
+        });
     }
 
     private void loadReturnedBorrowTbl(ArrayList<BorrowDTO> borrowDTOs) {
-        Platform.runLater(() -> {
-            returnedBooksPane_countLbl.setText(Integer.toString(borrowDTOs.size()));
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            if (borrowDTOs.isEmpty()) {
+                returnedBooksPane_countLbl.setText("0");
 
-            returnedBooksBorrowTMs = returnedBooksPane_borrowDetailsTbl.getItems();
-            returnedBooksPane_borrowDetailsTbl.getItems().clear();
+                StackPane stackPane = new StackPane();
+                Label label = new Label("No Data");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                returnedBooksPane_borrowDetailsTbl.setPlaceholder(stackPane);
+            } else {
+                returnedBooksPane_countLbl.setText(Integer.toString(borrowDTOs.size()));
 
-            returnedBooksBorrowTMs.removeAll(returnedBooksBorrowTMs);
-            returnedBooksBorrowTMs.clear();
+                returnedBooksBorrowTMs = returnedBooksPane_borrowDetailsTbl.getItems();
+                returnedBooksPane_borrowDetailsTbl.getItems().clear();
 
-            for (BorrowDTO borrowDTO : borrowDTOs) {
-                returnedBooksBorrowTMs.add(new BorrowTM(
-                        borrowDTO.getBorrowID(),
-                        borrowDTO.getLibRegNO(),
-                        borrowDTO.getBookCode()
-                ));
+                returnedBooksBorrowTMs.removeAll(returnedBooksBorrowTMs);
+                returnedBooksBorrowTMs.clear();
+
+                for (BorrowDTO borrowDTO : borrowDTOs) {
+                    returnedBooksBorrowTMs.add(new BorrowTM(
+                            borrowDTO.getBorrowID(),
+                            borrowDTO.getLibRegNO(),
+                            borrowDTO.getBookCode()
+                    ));
+                }
+
+                returnedBooksPane_borrowDetailsTbl.setPlaceholder(null);
             }
         });
     }
@@ -391,35 +473,37 @@ public class IssuedReturnedBookManagementController implements Initializable {
     @FXML
     private void newBtn_onAction(ActionEvent event) {
 
-        borrowIDTF.setText("");
-        ibRegNo_num_TF.setText("");
-        ibRegNo_num_TF.setPromptText("000000");
-        admissionNoTF.setText("");
-        bookCode_txt_TF.setText("");
-        bookCode_txt_TF.setPromptText("ABC");
-        bookCode_num1_TF.setText("");
-        bookCode_num1_TF.setPromptText("000");
-        bookCode_num2_TF.setText("");
-        bookCode_num2_TF.setPromptText("000");
-        bookTitleTF.setText("");
-        issuedDateDP.setValue(null);
-        issuedDateDP.setPromptText("Issued Date");
-        dueDateDP.setValue(null);
-        dueDateDP.setPromptText("Due Date");
-        returnedDateDP.setValue(null);
-        returnedDateDP.setPromptText("Returned Date");
-        userID_num_TF.setText("");
-        userID_num_TF.setPromptText("0000");
-        userNameTF.setText("");
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            borrowIDTF.setText("");
+            ibRegNo_num_TF.setText("");
+            ibRegNo_num_TF.setPromptText("000000");
+            admissionNoTF.setText("");
+            bookCode_txt_TF.setText("");
+            bookCode_txt_TF.setPromptText("ABC");
+            bookCode_num1_TF.setText("");
+            bookCode_num1_TF.setPromptText("000");
+            bookCode_num2_TF.setText("");
+            bookCode_num2_TF.setPromptText("000");
+            bookTitleTF.setText("");
+            issuedDateDP.setValue(null);
+            issuedDateDP.setPromptText("Issued Date");
+            dueDateDP.setValue(null);
+            dueDateDP.setPromptText("Due Date");
+            returnedDateDP.setValue(null);
+            returnedDateDP.setPromptText("Returned Date");
+            userID_num_TF.setText("");
+            userID_num_TF.setPromptText("0000");
+            userNameTF.setText("");
 
-        notReturnedBooksPane_searchBoxTF.setText("");
-        returnedBooksPane_searchBoxTF.setText("");
+            notReturnedBooksPane_searchBoxTF.setText("");
+            returnedBooksPane_searchBoxTF.setText("");
+
+            updateBtn.setDisable(true);
+            deleteBtn.setDisable(true);
+        });
 
         loadAllNotReturnedBorrowDetails();
         loadAllReturnedBorrowDetails();
-
-        updateBtn.setDisable(true);
-        deleteBtn.setDisable(true);
 
     }
 
@@ -452,93 +536,93 @@ public class IssuedReturnedBookManagementController implements Initializable {
 
     @FXML
     private void notReturnedBooksPane_searchBoxTF_onKeyReleased(KeyEvent event) {
-        new Thread(() -> {
-            try {
+        setNotReturnedBorrowLoadingTblStatus();
 
-                if (notReturnedBooksPane_searchBoxTF.getText() == null) {
-                    loadAllNotReturnedBorrowDetails();
-                } else {
-                    String searchText = notReturnedBooksPane_searchBoxTF.getText();
-
-                    ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchNotReturnedBorrows(searchText);
-
-                    if (borrowDTOs.isEmpty()) {
-                        Platform.runLater(() -> {
-                            notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                        });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    if (notReturnedBooksPane_searchBoxTF.getText() == null) {
                         loadAllNotReturnedBorrowDetails();
                     } else {
-                        Platform.runLater(() -> {
-                            notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        String searchText = notReturnedBooksPane_searchBoxTF.getText();
+
+                        ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchNotReturnedBorrows(searchText);
+
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            if (borrowDTOs.isEmpty()) {
+                                notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                            } else {
+                                notReturnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                            }
                         });
+
+                        isNotReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+
                         loadNotReturnedBorrowTbl(borrowDTOs);
                     }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_LONG);
+        });
     }
 
     @FXML
     private void notReturnedBooksPane_borrowDetailsTbl_onMouseClicked(MouseEvent event) {
-        new Thread(() -> {
-            try {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    BorrowTM borrowTM = notReturnedBooksPane_borrowDetailsTbl.getSelectionModel().getSelectedItem();
 
-                BorrowTM borrowTM = notReturnedBooksPane_borrowDetailsTbl.getSelectionModel().getSelectedItem();
+                    if (borrowTM != null) {
 
-                if (borrowTM != null) {
+                        BorrowDTO borrowDTO = borrowBO.getBorrow(borrowTM.getBorrowID());
 
-                    BorrowDTO borrowDTO = borrowBO.getBorrow(borrowTM.getBorrowID());
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            try {
+                                String borrowID = borrowDTO.getBorrowID();
+                                String libRegNo = borrowDTO.getLibRegNO();
+                                String admissionNo = memberBO.getMember(libRegNo).getAdmissionNO();
+                                String bookCode = borrowDTO.getBookCode();
+                                String bookTitle = bookBO.getBook(bookCode).getBookTitle();
+                                String issuedDate = borrowDTO.getIssuedDate();
+                                String dueDate = borrowDTO.getDueDate();
+                                String returnedDate = "Not Returned Yet";
+                                String userID = borrowDTO.getUserID();
+                                String userName = userBO.getUser(userID).getName();
 
-                    Platform.runLater(() -> {
-                        try {
+                                borrowIDTF.setText(borrowID);
+                                ibRegNo_num_TF.setText(libRegNo.substring(4, 10));
+                                admissionNoTF.setText(admissionNo);
+                                bookCode_txt_TF.setText(bookCode.substring(0, 3));
+                                bookCode_num1_TF.setText(bookCode.substring(4, 7));
+                                bookCode_num2_TF.setText(bookCode.substring(8, 11));
+                                bookTitleTF.setText(bookTitle);
+                                issuedDateDP.setValue(LocalDate.parse(issuedDate));
+                                dueDateDP.setValue(LocalDate.parse(dueDate));
+                                returnedDateDP.setValue(null);
+                                returnedDateDP.setPromptText(returnedDate);
+                                userID_num_TF.setText(userID.substring(4, 8));
+                                userNameTF.setText(userName);
 
-                            String borrowID = borrowDTO.getBorrowID();
-                            String libRegNo = borrowDTO.getLibRegNO();
-                            String admissionNo = memberBO.getMember(libRegNo).getAdmissionNO();
-                            String bookCode = borrowDTO.getBookCode();
-                            String bookTitle = bookBO.getBook(bookCode).getBookTitle();
-                            String issuedDate = borrowDTO.getIssuedDate();
-                            String dueDate = borrowDTO.getDueDate();
-                            String returnedDate = "Not Returned Yet";
-                            String userID = borrowDTO.getUserID();
-                            String userName = userBO.getUser(userID).getName();
-
-                            borrowIDTF.setText(borrowID);
-                            ibRegNo_num_TF.setText(libRegNo.substring(4, 10));
-                            admissionNoTF.setText(admissionNo);
-                            bookCode_txt_TF.setText(bookCode.substring(0, 3));
-                            bookCode_num1_TF.setText(bookCode.substring(4, 7));
-                            bookCode_num2_TF.setText(bookCode.substring(8, 11));
-                            bookTitleTF.setText(bookTitle);
-                            issuedDateDP.setValue(LocalDate.parse(issuedDate));
-                            dueDateDP.setValue(LocalDate.parse(dueDate));
-                            returnedDateDP.setValue(null);
-                            returnedDateDP.setPromptText(returnedDate);
-                            userID_num_TF.setText(userID.substring(4, 8));
-                            userNameTF.setText(userName);
-
-                            if (LogInController.loggedUser.getState().equals("superadmin")) {
-                                updateBtn.setDisable(false);
-                                deleteBtn.setDisable(false);
-                            } else {
-                                updateBtn.setDisable(true);
-                                deleteBtn.setDisable(true);
+                                if (LogInController.loggedUser.getState().equals("superadmin")) {
+                                    updateBtn.setDisable(false);
+                                    deleteBtn.setDisable(false);
+                                } else {
+                                    updateBtn.setDisable(true);
+                                    deleteBtn.setDisable(true);
+                                }
+                            } catch (Exception ex) {
+                                logException(ex);
                             }
+                        });
 
-                        } catch (Exception ex) {
-                            logException(ex);
-                        }
-                    });
-
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     @FXML
@@ -548,101 +632,109 @@ public class IssuedReturnedBookManagementController implements Initializable {
 
     @FXML
     private void returnedBooksPane_searchBoxTF_onKeyReleased(KeyEvent event) {
-        new Thread(() -> {
-            try {
+        setReturnedBorrowTblLoadingStatus();
 
-                if (returnedBooksPane_searchBoxTF.getText() == null) {
-                    loadAllReturnedBorrowDetails();
-                } else {
-                    String searchText = returnedBooksPane_searchBoxTF.getText();
-
-                    ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchReturnedBorrows(searchText);
-
-                    if (borrowDTOs.isEmpty()) {
-                        Platform.runLater(() -> {
-                            returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                        });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    if (returnedBooksPane_searchBoxTF.getText() == null) {
                         loadAllReturnedBorrowDetails();
                     } else {
-                        Platform.runLater(() -> {
-                            returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        String searchText = returnedBooksPane_searchBoxTF.getText();
+
+                        ArrayList<BorrowDTO> borrowDTOs = borrowBO.searchReturnedBorrows(searchText);
+
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            if (borrowDTOs.isEmpty()) {
+                                returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                            } else {
+                                returnedBooksPane_searchBoxTF.setStyle("-fx-text-fill: #000000");
+                            }
                         });
+
+                        isReturnedBooksPaneBorrowDetailsTblDataChanged = true;
+
                         loadReturnedBorrowTbl(borrowDTOs);
                     }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_LONG);
+        });
     }
 
     @FXML
     private void returnedBooksPane_borrowDetailsTbl_onMouseClicked(MouseEvent event) {
-        new Thread(() -> {
-            try {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    BorrowTM borrowTM = returnedBooksPane_borrowDetailsTbl.getSelectionModel().getSelectedItem();
 
-                BorrowTM borrowTM = returnedBooksPane_borrowDetailsTbl.getSelectionModel().getSelectedItem();
+                    if (borrowTM != null) {
 
-                if (borrowTM != null) {
+                        BorrowDTO borrowDTO = borrowBO.getBorrow(borrowTM.getBorrowID());
 
-                    BorrowDTO borrowDTO = borrowBO.getBorrow(borrowTM.getBorrowID());
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            try {
+                                String borrowID = borrowDTO.getBorrowID();
+                                String libRegNo = borrowDTO.getLibRegNO();
+                                String admissionNo = memberBO.getMember(libRegNo).getAdmissionNO();
+                                String bookCode = borrowDTO.getBookCode();
+                                String bookTitle = bookBO.getBook(bookCode).getBookTitle();
+                                String issuedDate = borrowDTO.getIssuedDate();
+                                String dueDate = borrowDTO.getDueDate();
+                                String returnedDate = borrowDTO.getReturnedDate();
+                                String userID = borrowDTO.getUserID();
+                                String userName = userBO.getUser(userID).getName();
 
-                    Platform.runLater(() -> {
-                        try {
+                                borrowIDTF.setText(borrowID);
+                                ibRegNo_num_TF.setText(libRegNo.substring(4, 10));
+                                admissionNoTF.setText(admissionNo);
+                                bookCode_txt_TF.setText(bookCode.substring(0, 3));
+                                bookCode_num1_TF.setText(bookCode.substring(4, 7));
+                                bookCode_num2_TF.setText(bookCode.substring(8, 11));
+                                bookTitleTF.setText(bookTitle);
+                                issuedDateDP.setValue(LocalDate.parse(issuedDate));
+                                dueDateDP.setValue(LocalDate.parse(dueDate));
+                                returnedDateDP.setValue(LocalDate.parse(returnedDate));
+                                userID_num_TF.setText(userID.substring(4, 8));
+                                userNameTF.setText(userName);
 
-                            String borrowID = borrowDTO.getBorrowID();
-                            String libRegNo = borrowDTO.getLibRegNO();
-                            String admissionNo = memberBO.getMember(libRegNo).getAdmissionNO();
-                            String bookCode = borrowDTO.getBookCode();
-                            String bookTitle = bookBO.getBook(bookCode).getBookTitle();
-                            String issuedDate = borrowDTO.getIssuedDate();
-                            String dueDate = borrowDTO.getDueDate();
-                            String returnedDate = borrowDTO.getReturnedDate();
-                            String userID = borrowDTO.getUserID();
-                            String userName = userBO.getUser(userID).getName();
-
-                            borrowIDTF.setText(borrowID);
-                            ibRegNo_num_TF.setText(libRegNo.substring(4, 10));
-                            admissionNoTF.setText(admissionNo);
-                            bookCode_txt_TF.setText(bookCode.substring(0, 3));
-                            bookCode_num1_TF.setText(bookCode.substring(4, 7));
-                            bookCode_num2_TF.setText(bookCode.substring(8, 11));
-                            bookTitleTF.setText(bookTitle);
-                            issuedDateDP.setValue(LocalDate.parse(issuedDate));
-                            dueDateDP.setValue(LocalDate.parse(dueDate));
-                            returnedDateDP.setValue(LocalDate.parse(returnedDate));
-                            userID_num_TF.setText(userID.substring(4, 8));
-                            userNameTF.setText(userName);
-
-                            if (LogInController.loggedUser.getState().equals("superadmin")) {
-                                updateBtn.setDisable(false);
-                                deleteBtn.setDisable(false);
-                            } else {
-                                updateBtn.setDisable(true);
-                                deleteBtn.setDisable(true);
+                                if (LogInController.loggedUser.getState().equals("superadmin")) {
+                                    updateBtn.setDisable(false);
+                                    deleteBtn.setDisable(false);
+                                } else {
+                                    updateBtn.setDisable(true);
+                                    deleteBtn.setDisable(true);
+                                }
+                            } catch (Exception ex) {
+                                logException(ex);
                             }
+                        });
 
-                        } catch (Exception ex) {
-                            logException(ex);
-                        }
-                    });
-
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

@@ -4,12 +4,13 @@ import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTextArea;
 import com.jfoenix.controls.JFXTextField;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -30,6 +31,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
@@ -38,6 +40,8 @@ import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.BookPublisherBO;
 import org.sahurdayathra.BookShelfLMS.dto.BookPublisherDTO;
+import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 import org.sahurdayathra.BookShelfLMS.view.util.tblmodel.BookPublisherTM;
 
 /**
@@ -94,18 +98,19 @@ public class BookPublisherController implements Initializable {
 
     private static final Logger LOGGER = LogManager.getLogger(BookPublisherController.class);
 
+    private TaskTimerUtil taskTimerUtil = new TaskTimerUtil();
+
     ObservableList<BookPublisherTM> bookPublisherTMs;
 
     BookPublisherBO bookPublisherBO = (BookPublisherBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BOOKPUBLISHER);
+
+    private Boolean isBookPublisherDetailsTblDataChanged = true;
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         bookPublisherDetailsTbl.getColumns().get(0).setStyle("-fx-alignment:center");
         bookPublisherDetailsTbl.getColumns().get(1).setStyle("-fx-alignment:center");
         bookPublisherDetailsTbl.getColumns().get(2).setStyle("-fx-alignment:center");
@@ -116,7 +121,6 @@ public class BookPublisherController implements Initializable {
         bookPublisherDetailsTbl.getColumns().get(3).setCellValueFactory(new PropertyValueFactory<>("contactNO"));
 
         newBtn.fire();
-
     }
 
     @FXML
@@ -216,27 +220,37 @@ public class BookPublisherController implements Initializable {
     }
 
     private void generateBookPublisherID() {
-        new Thread(() -> {
-            try {
-                String bookPublisherID = bookPublisherBO.getNextBookPublisherID();
-                Platform.runLater(() -> {
-                    bookPublisherIDTF.setText(bookPublisherID);
-                });
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    String bookPublisherID = bookPublisherBO.getNextBookPublisherID();
+                    ThreadUtil.executeTaskOnUiThread(() -> {
+                        bookPublisherIDTF.setText(bookPublisherID);
+                    });
+                } catch (Exception ex) {
+                    logException(ex);
+                }
+            }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     private void loadAllBookPublisherDetails() {
-        new Thread(() -> {
-            try {
-                ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.getAllBookPublishers();
-                loadBookPublisherDetailsTbl(bookPublisherDTOs);
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        if (isBookPublisherDetailsTblDataChanged) {
+            setBookPublisherDetailsTblLoadingStatus();
+
+            ThreadUtil.executeTaskOnSeperateThread(() -> {
+                taskTimerUtil.startTaskTimer(() -> {
+                    try {
+                        ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.getAllBookPublishers();
+                        loadBookPublisherDetailsTbl(bookPublisherDTOs);
+                    } catch (Exception ex) {
+                        logException(ex);
+                    }
+                }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+            });
+
+            isBookPublisherDetailsTblDataChanged = false;
+        }
     }
 
     @FXML
@@ -365,131 +379,132 @@ public class BookPublisherController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        new Thread(() -> {
-            try {
+        setBookPublisherDetailsTblLoadingStatus();
 
-                if (searchBoxTF.getText() == null) {
-                    loadAllBookPublisherDetails();
-                } else {
-                    String searchText = searchBoxTF.getText();
-
-                    ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.searchBookPublisher(searchText);
-
-                    if (bookPublisherDTOs.isEmpty()) {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                        });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    if (searchBoxTF.getText() == null) {
                         loadAllBookPublisherDetails();
                     } else {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        String searchText = searchBoxTF.getText();
+
+                        ArrayList<BookPublisherDTO> bookPublisherDTOs = bookPublisherBO.searchBookPublisher(searchText);
+
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            if (bookPublisherDTOs.isEmpty()) {
+                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                            } else {
+                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                            }
                         });
+
+                        isBookPublisherDetailsTblDataChanged = true;
+
                         loadBookPublisherDetailsTbl(bookPublisherDTOs);
                     }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, TaskTimerUtil.TASK_DELAY_MILLS_LONG);
+        });
     }
 
     @FXML
     private void bookPublisherDetailsTbl_onMouseClicked(MouseEvent event) {
-        new Thread(() -> {
-            try {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    BookPublisherTM bookPublisherTM = bookPublisherDetailsTbl.getSelectionModel().getSelectedItem();
 
-                BookPublisherTM bookPublisherTM = bookPublisherDetailsTbl.getSelectionModel().getSelectedItem();
+                    if (bookPublisherTM != null) {
+                        String bookPublisherID = bookPublisherTM.getBookPublisherID();
 
-                if (bookPublisherTM != null) {
-                    String bookPublisherID = bookPublisherTM.getBookPublisherID();
+                        BookPublisherDTO bookPublisherDTO = bookPublisherBO.getBookPublisher(bookPublisherID);
 
-                    BookPublisherDTO bookPublisherDTO = bookPublisherBO.getBookPublisher(bookPublisherID);
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            bookPublisherIDTF.setText(bookPublisherDTO.getBookPublisherID());
+                            nameTF.setText(bookPublisherDTO.getName());
+                            if (bookPublisherDTO.getAddress_no() == null) {
+                                addressNoTF.setText("");
+                            } else {
+                                addressNoTF.setText(bookPublisherDTO.getAddress_no());
+                            }
+                            if (bookPublisherDTO.getAddress_street() == null) {
+                                addressStreetTF.setText("");
+                            } else {
+                                addressStreetTF.setText(bookPublisherDTO.getAddress_street());
+                            }
+                            if (bookPublisherDTO.getAddress_village() == null) {
+                                addressVillageTF.setText("");
+                            } else {
+                                addressVillageTF.setText(bookPublisherDTO.getAddress_village());
+                            }
+                            if (bookPublisherDTO.getAddress_city() == null) {
+                                addressCityTF.setText("");
+                            } else {
+                                addressCityTF.setText(bookPublisherDTO.getAddress_city());
+                            }
+                            if (bookPublisherDTO.getEmail() == null) {
+                                emailTF.setText("");
+                            } else {
+                                emailTF.setText(bookPublisherDTO.getEmail());
+                            }
+                            if (bookPublisherDTO.getContactNO() == null) {
+                                contactNumberTF.setText("");
+                            } else {
+                                contactNumberTF.setText(bookPublisherDTO.getContactNO());
+                            }
+                            if (bookPublisherDTO.getOtherDetails() == null) {
+                                otherDetailsTA.setText("");
+                            } else {
+                                otherDetailsTA.setText(bookPublisherDTO.getOtherDetails());
+                            }
 
-                    Platform.runLater(() -> {
-                        bookPublisherIDTF.setText(bookPublisherDTO.getBookPublisherID());
-                        nameTF.setText(bookPublisherDTO.getName());
-                        if (bookPublisherDTO.getAddress_no() == null) {
-                            addressNoTF.setText("");
-                        } else {
-                            addressNoTF.setText(bookPublisherDTO.getAddress_no());
-                        }
-                        if (bookPublisherDTO.getAddress_street() == null) {
-                            addressStreetTF.setText("");
-                        } else {
-                            addressStreetTF.setText(bookPublisherDTO.getAddress_street());
-                        }
-                        if (bookPublisherDTO.getAddress_village() == null) {
-                            addressVillageTF.setText("");
-                        } else {
-                            addressVillageTF.setText(bookPublisherDTO.getAddress_village());
-                        }
-                        if (bookPublisherDTO.getAddress_city() == null) {
-                            addressCityTF.setText("");
-                        } else {
-                            addressCityTF.setText(bookPublisherDTO.getAddress_city());
-                        }
-                        if (bookPublisherDTO.getEmail() == null) {
-                            emailTF.setText("");
-                        } else {
-                            emailTF.setText(bookPublisherDTO.getEmail());
-                        }
-                        if (bookPublisherDTO.getContactNO() == null) {
-                            contactNumberTF.setText("");
-                        } else {
-                            contactNumberTF.setText(bookPublisherDTO.getContactNO());
-                        }
-                        if (bookPublisherDTO.getOtherDetails() == null) {
-                            otherDetailsTA.setText("");
-                        } else {
-                            otherDetailsTA.setText(bookPublisherDTO.getOtherDetails());
-                        }
-
-                        newBtn.setDisable(false);
-                        saveBtn.setDisable(true);
-                        updateBtn.setDisable(false);
-                        deleteBtn.setDisable(false);
-                    });
-
+                            newBtn.setDisable(false);
+                            saveBtn.setDisable(true);
+                            updateBtn.setDisable(false);
+                            deleteBtn.setDisable(false);
+                        });
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     @FXML
     private void newBtn_onAction(ActionEvent event) {
 
-        bookPublisherIDTF.setText("");
-        nameTF.setText("");
-        addressNoTF.setText("");
-        addressStreetTF.setText("");
-        addressVillageTF.setText("");
-        addressCityTF.setText("");
-        emailTF.setText("");
-        contactNumberTF.setText("");
-        otherDetailsTA.setText("");
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            bookPublisherIDTF.setText("");
+            nameTF.setText("");
+            addressNoTF.setText("");
+            addressStreetTF.setText("");
+            addressVillageTF.setText("");
+            addressCityTF.setText("");
+            emailTF.setText("");
+            contactNumberTF.setText("");
+            otherDetailsTA.setText("");
 
-        generateBookPublisherID();
-        loadAllBookPublisherDetails();
-
-        nameTF.requestFocus();
-
-        Platform.runLater(() -> {
             newBtn.setDisable(false);
             saveBtn.setDisable(false);
             updateBtn.setDisable(true);
             deleteBtn.setDisable(true);
         });
 
+        generateBookPublisherID();
+        loadAllBookPublisherDetails();
+
+        nameTF.requestFocus();
+
     }
 
     @FXML
     private void saveBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -545,6 +560,7 @@ public class BookPublisherController implements Initializable {
                                 "Publisher '" + bookPublisherDTO.getBookPublisherID() + "' has been Saved Successfully.",
                                 ButtonType.OK
                         ).show();
+                        isBookPublisherDetailsTblDataChanged = true;
                         newBtn.fire();
                     } else {
                         new Alert(
@@ -566,7 +582,7 @@ public class BookPublisherController implements Initializable {
     @FXML
     private void updateBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -643,6 +659,7 @@ public class BookPublisherController implements Initializable {
                                             "Publisher '" + bookPublisherDTO.getBookPublisherID() + "' has been Updated Successfully.",
                                             ButtonType.OK
                                     ).show();
+                                    isBookPublisherDetailsTblDataChanged = true;
                                     newBtn.fire();
                                 } else {
                                     new Alert(
@@ -787,7 +804,7 @@ public class BookPublisherController implements Initializable {
     @FXML
     private void deleteBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -845,6 +862,7 @@ public class BookPublisherController implements Initializable {
                                             "Publisher '" + bookPublisherID + "' has been Deleted Successfully.",
                                             ButtonType.OK
                                     ).show();
+                                    isBookPublisherDetailsTblDataChanged = true;
                                     newBtn.fire();
                                 } else {
                                     new Alert(
@@ -867,39 +885,79 @@ public class BookPublisherController implements Initializable {
 
     }
 
-    private void loadBookPublisherDetailsTbl(ArrayList<BookPublisherDTO> bookPublisherDTOs) {
+    private void setBookPublisherDetailsTblLoadingStatus() {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                countLbl.setText("loading");
 
-        Platform.runLater(() -> {
-            countLbl.setText(Integer.toString(bookPublisherDTOs.size()));
+                bookPublisherDetailsTbl.getItems().clear();
 
-            bookPublisherTMs = bookPublisherDetailsTbl.getItems();
-            bookPublisherDetailsTbl.getItems().clear();
-
-            bookPublisherTMs.removeAll(bookPublisherTMs);
-            bookPublisherTMs.clear();
-
-            for (BookPublisherDTO bookPublisherDTO : bookPublisherDTOs) {
-                bookPublisherTMs.add(new BookPublisherTM(
-                        bookPublisherDTO.getBookPublisherID(),
-                        bookPublisherDTO.getName(),
-                        bookPublisherDTO.getAddress_no()
-                        + ", " + bookPublisherDTO.getAddress_street()
-                        + ", " + bookPublisherDTO.getAddress_village()
-                        + ", " + bookPublisherDTO.getAddress_city(),
-                        bookPublisherDTO.getContactNO()
-                ));
+                StackPane stackPane = new StackPane();
+                Label label = new Label("Loading...");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                bookPublisherDetailsTbl.setPlaceholder(stackPane);
+            } catch (Exception ex) {
+                logException(ex);
             }
         });
+    }
 
+    private void loadBookPublisherDetailsTbl(ArrayList<BookPublisherDTO> bookPublisherDTOs) {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                if (bookPublisherDTOs.isEmpty()) {
+                    countLbl.setText("0");
+
+                    StackPane stackPane = new StackPane();
+                    Label label = new Label("No Data");
+                    label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                    stackPane.getChildren().add(label);
+                    bookPublisherDetailsTbl.setPlaceholder(stackPane);
+                } else {
+                    countLbl.setText(Integer.toString(bookPublisherDTOs.size()));
+
+                    bookPublisherTMs = bookPublisherDetailsTbl.getItems();
+                    bookPublisherDetailsTbl.getItems().clear();
+
+                    bookPublisherTMs.removeAll(bookPublisherTMs);
+                    bookPublisherTMs.clear();
+
+                    for (BookPublisherDTO bookPublisherDTO : bookPublisherDTOs) {
+                        bookPublisherTMs.add(new BookPublisherTM(
+                                bookPublisherDTO.getBookPublisherID(),
+                                bookPublisherDTO.getName(),
+                                bookPublisherDTO.getAddress_no()
+                                + ", " + bookPublisherDTO.getAddress_street()
+                                + ", " + bookPublisherDTO.getAddress_village()
+                                + ", " + bookPublisherDTO.getAddress_city(),
+                                bookPublisherDTO.getContactNO()
+                        ));
+                    }
+
+                    bookPublisherDetailsTbl.setPlaceholder(null);
+                }
+            } catch (Exception ex) {
+                logException(ex);
+            }
+        });
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

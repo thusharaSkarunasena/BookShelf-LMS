@@ -1,9 +1,10 @@
 package org.sahurdayathra.BookShelfLMS.controller;
 
 import com.jfoenix.controls.JFXButton;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.util.ResourceBundle;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -14,6 +15,7 @@ import javafx.scene.layout.AnchorPane;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.util.BackupUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
  * FXML Controller class
@@ -39,16 +41,14 @@ public class SettingsWindowController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
-        System.gc();
-
         backupStatusLbl.setText("Click 'Backup Now' Button.");
     }
 
     @FXML
     void backupNowBtn_onAction(ActionEvent event) {
-        new Thread(() -> {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
             try {
-                Platform.runLater(() -> {
+                ThreadUtil.executeTaskOnUiThread(() -> {
                     backupStatusLbl.setText("Backing Up...");
                 });
 
@@ -56,13 +56,13 @@ public class SettingsWindowController implements Initializable {
 
                 if (status) {
                     String successMessage = "Backup completed.";
-                    Platform.runLater(() -> {
+                    ThreadUtil.executeTaskOnUiThread(() -> {
                         backupStatusLbl.setText(successMessage);
                     });
                     LOGGER.info(successMessage);
                 } else {
                     String failedMessage = "Backup failed.";
-                    Platform.runLater(() -> {
+                    ThreadUtil.executeTaskOnUiThread(() -> {
                         backupStatusLbl.setText(failedMessage);
                     });
                     LOGGER.info(failedMessage);
@@ -70,16 +70,24 @@ public class SettingsWindowController implements Initializable {
             } catch (Exception ex) {
                 logException(ex);
             }
-        }).start();
+        });
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

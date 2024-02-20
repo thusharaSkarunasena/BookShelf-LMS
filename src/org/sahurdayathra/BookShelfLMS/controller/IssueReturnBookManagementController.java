@@ -3,12 +3,13 @@ package org.sahurdayathra.BookShelfLMS.controller;
 import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTextField;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -39,6 +40,8 @@ import org.sahurdayathra.BookShelfLMS.dto.BookCategoryDTO;
 import org.sahurdayathra.BookShelfLMS.dto.BookDTO;
 import org.sahurdayathra.BookShelfLMS.dto.BorrowDTO;
 import org.sahurdayathra.BookShelfLMS.dto.MemberDTO;
+import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
  * FXML Controller class
@@ -118,6 +121,8 @@ public class IssueReturnBookManagementController implements Initializable {
 
     private static final Logger LOGGER = LogManager.getLogger(IssueReturnBookManagementController.class);
 
+    private TaskTimerUtil taskTimerUtil = new TaskTimerUtil();
+
     BorrowBO borrowBO = (BorrowBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BORROW);
     MemberBO memberBO = (MemberBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.MEMBER);
     BookBO bookBO = (BookBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BOOK);
@@ -128,8 +133,6 @@ public class IssueReturnBookManagementController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
 
         issueBooksPane_clearBtn.fire();
         returnBooksPane_clearBtn.fire();
@@ -214,16 +217,18 @@ public class IssueReturnBookManagementController implements Initializable {
     }
 
     private void generateNextBorrowID() {
-        new Thread(() -> {
-            try {
-                String borrowID = borrowBO.getNextBorrowID();
-                Platform.runLater(() -> {
-                    issueBooksPane_borrowIDTF.setText(borrowID);
-                });
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    String borrowID = borrowBO.getNextBorrowID();
+                    ThreadUtil.executeTaskOnUiThread(() -> {
+                        issueBooksPane_borrowIDTF.setText(borrowID);
+                    });
+                } catch (Exception ex) {
+                    logException(ex);
+                }
+            }, taskTimerUtil.TASK_DELAY_MILLS_MEDIUM);
+        });
     }
 
     @FXML
@@ -620,7 +625,7 @@ public class IssueReturnBookManagementController implements Initializable {
     @FXML
     private void issueBooksPane_issueBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             try {
 
                 String issueBooksPane_libRegNo_num = issueBooksPane_libRegNo_num_TF.getText();
@@ -950,7 +955,7 @@ public class IssueReturnBookManagementController implements Initializable {
     @FXML
     private void returnBooksPane_returnBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             try {
 
                 String returnBooksPane_libRegNo_num = returnBooksPane_libRegNo_num_TF.getText();
@@ -1039,12 +1044,20 @@ public class IssueReturnBookManagementController implements Initializable {
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

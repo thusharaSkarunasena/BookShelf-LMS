@@ -4,6 +4,8 @@ import com.jfoenix.controls.JFXDrawer;
 import com.jfoenix.controls.JFXHamburger;
 import com.jfoenix.transitions.hamburger.HamburgerBackArrowBasicTransition;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -38,6 +40,7 @@ import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
  * FXML Controller class
@@ -87,9 +90,6 @@ public class MainDashController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         titleLbl.setText("Welcome");
         descriptionLbl.setText("Please select one of above main operations to proceed");
 
@@ -619,12 +619,20 @@ public class MainDashController implements Initializable {
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

@@ -4,12 +4,13 @@ import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTextArea;
 import com.jfoenix.controls.JFXTextField;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -30,6 +31,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
@@ -40,6 +42,8 @@ import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.MemberBO;
 import org.sahurdayathra.BookShelfLMS.dto.BorrowDTO;
 import org.sahurdayathra.BookShelfLMS.dto.MemberDTO;
+import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 import org.sahurdayathra.BookShelfLMS.view.util.tblmodel.MemberTM;
 
 /**
@@ -94,10 +98,14 @@ public class MemberManagementController implements Initializable {
 
     private static final Logger LOGGER = LogManager.getLogger(MemberManagementController.class);
 
+    private TaskTimerUtil taskTimerUtil = new TaskTimerUtil();
+
     ObservableList<MemberTM> memberTMs;
 
     MemberBO memberBO = (MemberBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.MEMBER);
     BorrowBO borrowBO = (BorrowBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BORROW);
+
+    private Boolean isMemberDetailsTblDataChanged = true;
 
     /**
      * Initializes the controller class.
@@ -105,9 +113,6 @@ public class MemberManagementController implements Initializable {
     @Override
 
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         memberDetailsTbl.getColumns().get(0).setStyle("-fx-alignment:center");
         memberDetailsTbl.getColumns().get(1).setStyle("-fx-alignment:center");
         memberDetailsTbl.getColumns().get(2).setStyle("-fx-alignment:center");
@@ -118,7 +123,6 @@ public class MemberManagementController implements Initializable {
         memberDetailsTbl.getColumns().get(3).setCellValueFactory(new PropertyValueFactory<>("address"));
 
         newBtn.fire();
-
     }
 
     @FXML
@@ -199,36 +203,46 @@ public class MemberManagementController implements Initializable {
     }
 
     private void generateNextLibRegNO() {
-        new Thread(() -> {
-            try {
-                String libRegNO = memberBO.getNextLibRegNO();
-                if (libRegNO.equals("MEM.999999")) {
-                    new Alert(
-                            Alert.AlertType.ERROR,
-                            "You Can't Add More Members to the Database.",
-                            ButtonType.OK
-                    ).show();
-                    saveBtn.setDisable(true);
-                } else {
-                    Platform.runLater(() -> {
-                        libRegNOTF.setText(libRegNO);
-                    });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    String libRegNO = memberBO.getNextLibRegNO();
+                    if (libRegNO.equals("MEM.999999")) {
+                        new Alert(
+                                Alert.AlertType.ERROR,
+                                "You Can't Add More Members to the Database.",
+                                ButtonType.OK
+                        ).show();
+                        saveBtn.setDisable(true);
+                    } else {
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            libRegNOTF.setText(libRegNO);
+                        });
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_MEDIUM);
+        });
     }
 
     private void loadAllMemberDetails() {
-        new Thread(() -> {
-            try {
-                ArrayList<MemberDTO> memberDTOs = memberBO.getAllMembers();
-                loadMemberDetailsTbl(memberDTOs);
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        if (isMemberDetailsTblDataChanged) {
+            setMemberDetailsTblLoadingStatus();
+
+            ThreadUtil.executeTaskOnSeperateThread(() -> {
+                taskTimerUtil.startTaskTimer(() -> {
+                    try {
+                        ArrayList<MemberDTO> memberDTOs = memberBO.getAllMembers();
+                        loadMemberDetailsTbl(memberDTOs);
+                    } catch (Exception ex) {
+                        logException(ex);
+                    }
+                }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+            });
+
+            isMemberDetailsTblDataChanged = false;
+        }
     }
 
     @FXML
@@ -357,149 +371,151 @@ public class MemberManagementController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        new Thread(() -> {
-            try {
+        setMemberDetailsTblLoadingStatus();
 
-                if (searchBoxTF.getText() == null) {
-                    loadAllMemberDetails();
-                } else {
-                    String searchText = searchBoxTF.getText();
-
-                    ArrayList<MemberDTO> memberDTOs = memberBO.searchMember(searchText);
-
-                    if (memberDTOs.isEmpty()) {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                        });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    if (searchBoxTF.getText() == null) {
                         loadAllMemberDetails();
                     } else {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        String searchText = searchBoxTF.getText();
+
+                        ArrayList<MemberDTO> memberDTOs = memberBO.searchMember(searchText);
+
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            if (memberDTOs.isEmpty()) {
+                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                            } else {
+                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                            }
                         });
+
+                        isMemberDetailsTblDataChanged = true;
+
                         loadMemberDetailsTbl(memberDTOs);
                     }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_LONG);
+        });
     }
 
     @FXML
     private void memberDetailsTbl_onMouseClicked(MouseEvent event) {
-        new Thread(() -> {
-            try {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    MemberTM memberTM = memberDetailsTbl.getSelectionModel().getSelectedItem();
 
-                MemberTM memberTM = memberDetailsTbl.getSelectionModel().getSelectedItem();
+                    if (memberTM != null) {
 
-                if (memberTM != null) {
+                        String libRegNO = memberTM.getLibRegNO();
 
-                    String libRegNO = memberTM.getLibRegNO();
+                        MemberDTO memberDTO = memberBO.getMember(libRegNO);
 
-                    MemberDTO memberDTO = memberBO.getMember(libRegNO);
-
-                    Platform.runLater(() -> {
-                        libRegNOTF.setText(memberDTO.getLibRegNO());
-                        admissionNOTF.setText(memberDTO.getAdmissionNO());
-                        nameTF.setText(memberDTO.getName());
-                        if (memberDTO.getAddress_no() == null) {
-                            addressNoTF.setText("");
-                        } else {
-                            addressNoTF.setText(memberDTO.getAddress_no());
-                        }
-                        if (memberDTO.getAddress_street() == null) {
-                            addressStreetTF.setText("");
-                        } else {
-                            addressStreetTF.setText(memberDTO.getAddress_street());
-                        }
-                        if (memberDTO.getAddress_village() == null) {
-                            addressVillageTF.setText("");
-                        } else {
-                            addressVillageTF.setText(memberDTO.getAddress_village());
-                        }
-                        if (memberDTO.getAddress_city() == null) {
-                            addressCityTF.setText("");
-                        } else {
-                            addressCityTF.setText(memberDTO.getAddress_city());
-                        }
-                        if (memberDTO.getContactNO() == null) {
-                            contactNumberTF.setText("");
-                        } else {
-                            contactNumberTF.setText(memberDTO.getContactNO());
-                        }
-                        if (memberDTO.getOtherDetail() == null) {
-                            otherDetailsTA.setText("");
-                        } else {
-                            otherDetailsTA.setText(memberDTO.getOtherDetail());
-                        }
-
-                        newBtn.setDisable(false);
-                        saveBtn.setDisable(true);
-                        updateBtn.setDisable(false);
-
-                        boolean isAlreadyTaken = false;
-
-                        try {
-                            ArrayList<BorrowDTO> borrowDTOs = borrowBO.getAllBorrows();
-
-                            for (BorrowDTO bdto : borrowDTOs) {
-                                if (bdto.getLibRegNO().equals(libRegNO)) {
-                                    isAlreadyTaken = true;
-                                    break;
-                                }
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            libRegNOTF.setText(memberDTO.getLibRegNO());
+                            admissionNOTF.setText(memberDTO.getAdmissionNO());
+                            nameTF.setText(memberDTO.getName());
+                            if (memberDTO.getAddress_no() == null) {
+                                addressNoTF.setText("");
+                            } else {
+                                addressNoTF.setText(memberDTO.getAddress_no());
                             }
-                        } catch (Exception ex) {
-                            logException(ex);
-                        }
+                            if (memberDTO.getAddress_street() == null) {
+                                addressStreetTF.setText("");
+                            } else {
+                                addressStreetTF.setText(memberDTO.getAddress_street());
+                            }
+                            if (memberDTO.getAddress_village() == null) {
+                                addressVillageTF.setText("");
+                            } else {
+                                addressVillageTF.setText(memberDTO.getAddress_village());
+                            }
+                            if (memberDTO.getAddress_city() == null) {
+                                addressCityTF.setText("");
+                            } else {
+                                addressCityTF.setText(memberDTO.getAddress_city());
+                            }
+                            if (memberDTO.getContactNO() == null) {
+                                contactNumberTF.setText("");
+                            } else {
+                                contactNumberTF.setText(memberDTO.getContactNO());
+                            }
+                            if (memberDTO.getOtherDetail() == null) {
+                                otherDetailsTA.setText("");
+                            } else {
+                                otherDetailsTA.setText(memberDTO.getOtherDetail());
+                            }
 
-                        if (isAlreadyTaken) {
-                            deleteBtn.setDisable(true);
-                        } else {
-                            deleteBtn.setDisable(false);
-                        }
+                            newBtn.setDisable(false);
+                            saveBtn.setDisable(true);
+                            updateBtn.setDisable(false);
 
-                    });
+                            boolean isAlreadyTaken = false;
 
+                            try {
+                                ArrayList<BorrowDTO> borrowDTOs = borrowBO.getAllBorrows();
+
+                                for (BorrowDTO bdto : borrowDTOs) {
+                                    if (bdto.getLibRegNO().equals(libRegNO)) {
+                                        isAlreadyTaken = true;
+                                        break;
+                                    }
+                                }
+                            } catch (Exception ex) {
+                                logException(ex);
+                            }
+
+                            if (isAlreadyTaken) {
+                                deleteBtn.setDisable(true);
+                            } else {
+                                deleteBtn.setDisable(false);
+                            }
+
+                        });
+
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     @FXML
     private void newBtn_onAction(ActionEvent event) {
 
-        admissionNOTF.setText("");
-        nameTF.setText("");
-        addressNoTF.setText("");
-        addressStreetTF.setText("");
-        addressVillageTF.setText("");
-        addressCityTF.setText("");
-        contactNumberTF.setText("");
-        otherDetailsTA.setText("");
-        searchBoxTF.setText("");
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            admissionNOTF.setText("");
+            nameTF.setText("");
+            addressNoTF.setText("");
+            addressStreetTF.setText("");
+            addressVillageTF.setText("");
+            addressCityTF.setText("");
+            contactNumberTF.setText("");
+            otherDetailsTA.setText("");
+            searchBoxTF.setText("");
 
-        generateNextLibRegNO();
-        loadAllMemberDetails();
-
-        admissionNOTF.requestFocus();
-
-        Platform.runLater(() -> {
             newBtn.setDisable(false);
             saveBtn.setDisable(false);
             updateBtn.setDisable(true);
             deleteBtn.setDisable(true);
         });
 
+        generateNextLibRegNO();
+        loadAllMemberDetails();
+
+        admissionNOTF.requestFocus();
+
     }
 
     @FXML
     private void saveBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -555,6 +571,7 @@ public class MemberManagementController implements Initializable {
                                 "Member '" + memberDTO.getLibRegNO() + "' has been Saved Successfully.",
                                 ButtonType.OK
                         ).show();
+                        isMemberDetailsTblDataChanged = true;
                         newBtn.fire();
                     } else {
                         new Alert(
@@ -576,7 +593,7 @@ public class MemberManagementController implements Initializable {
     @FXML
     private void updateBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -646,6 +663,7 @@ public class MemberManagementController implements Initializable {
                                         "Member '" + memberDTO.getLibRegNO() + "' has been Updated Successfully.",
                                         ButtonType.OK
                                 ).show();
+                                isMemberDetailsTblDataChanged = true;
                                 newBtn.fire();
                             } else {
                                 new Alert(
@@ -789,7 +807,7 @@ public class MemberManagementController implements Initializable {
     @FXML
     private void deleteBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -840,6 +858,7 @@ public class MemberManagementController implements Initializable {
                                         "Member '" + libRegNO + "' has been Deleted Successfully.",
                                         ButtonType.OK
                                 ).show();
+                                isMemberDetailsTblDataChanged = true;
                                 newBtn.fire();
                             } else {
                                 new Alert(
@@ -861,39 +880,80 @@ public class MemberManagementController implements Initializable {
 
     }
 
-    private void loadMemberDetailsTbl(ArrayList<MemberDTO> memberDTOs) {
+    private void setMemberDetailsTblLoadingStatus() {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                countLbl.setText("loading");
 
-        Platform.runLater(() -> {
-            countLbl.setText(Integer.toString(memberDTOs.size()));
+                memberDetailsTbl.getItems().clear();
 
-            memberTMs = memberDetailsTbl.getItems();
-            memberDetailsTbl.getItems().clear();
-
-            memberTMs.removeAll(memberTMs);
-            memberTMs.clear();
-
-            for (MemberDTO memberDTO : memberDTOs) {
-                memberTMs.add(new MemberTM(
-                        memberDTO.getLibRegNO(),
-                        memberDTO.getAdmissionNO(),
-                        memberDTO.getName(),
-                        memberDTO.getAddress_no()
-                        + ", " + memberDTO.getAddress_street()
-                        + ", " + memberDTO.getAddress_village()
-                        + ", " + memberDTO.getAddress_city()
-                ));
+                StackPane stackPane = new StackPane();
+                Label label = new Label("Loading...");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                memberDetailsTbl.setPlaceholder(stackPane);
+            } catch (Exception ex) {
+                logException(ex);
             }
         });
+    }
 
+    private void loadMemberDetailsTbl(ArrayList<MemberDTO> memberDTOs) {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                if (memberDTOs.isEmpty()) {
+                    countLbl.setText("0");
+
+                    StackPane stackPane = new StackPane();
+                    Label label = new Label("No Data");
+                    label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                    stackPane.getChildren().add(label);
+                    memberDetailsTbl.setPlaceholder(stackPane);
+                } else {
+                    countLbl.setText(Integer.toString(memberDTOs.size()));
+
+                    memberTMs = memberDetailsTbl.getItems();
+                    memberDetailsTbl.getItems().clear();
+
+                    memberTMs.removeAll(memberTMs);
+                    memberTMs.clear();
+
+                    for (MemberDTO memberDTO : memberDTOs) {
+                        memberTMs.add(new MemberTM(
+                                memberDTO.getLibRegNO(),
+                                memberDTO.getAdmissionNO(),
+                                memberDTO.getName(),
+                                memberDTO.getAddress_no()
+                                + ", " + memberDTO.getAddress_street()
+                                + ", " + memberDTO.getAddress_village()
+                                + ", " + memberDTO.getAddress_city()
+                        ));
+                    }
+
+                    memberDetailsTbl.setPlaceholder(null);
+                }
+
+            } catch (Exception ex) {
+                logException(ex);
+            }
+        });
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

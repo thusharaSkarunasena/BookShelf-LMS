@@ -2,10 +2,11 @@ package org.sahurdayathra.BookShelfLMS.controller;
 
 import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTextField;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -21,6 +22,7 @@ import org.apache.log4j.Logger;
 import org.sahurdayathra.BookShelfLMS.business.BOFactory;
 import org.sahurdayathra.BookShelfLMS.business.custom.UserBO;
 import org.sahurdayathra.BookShelfLMS.dto.UserDTO;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 
 /**
  * FXML Controller class
@@ -73,9 +75,6 @@ public class UserProfileWindowController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         userNameTF.setText(loggedUser.getName());
         userAccountTypeLbl.setText(loggedUser.getState() + " User Account");
         DateNTimeLbl.setText(loggedDateTime);
@@ -186,7 +185,7 @@ public class UserProfileWindowController implements Initializable {
     @FXML
     private void changeUsernameApplyBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             try {
 
                 String newUsername = newUsernameTF.getText();
@@ -415,7 +414,7 @@ public class UserProfileWindowController implements Initializable {
     @FXML
     private void changePasswordApplyBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
             try {
 
                 String newPassword = newPasswordTF.getText();
@@ -592,12 +591,20 @@ public class UserProfileWindowController implements Initializable {
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK

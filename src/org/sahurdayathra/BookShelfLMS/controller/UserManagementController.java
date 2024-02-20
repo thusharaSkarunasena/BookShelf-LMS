@@ -4,12 +4,13 @@ import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXComboBox;
 import com.jfoenix.controls.JFXTextField;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -30,6 +31,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
@@ -40,6 +42,8 @@ import org.sahurdayathra.BookShelfLMS.business.custom.BorrowBO;
 import org.sahurdayathra.BookShelfLMS.business.custom.UserBO;
 import org.sahurdayathra.BookShelfLMS.dto.BorrowDTO;
 import org.sahurdayathra.BookShelfLMS.dto.UserDTO;
+import org.sahurdayathra.BookShelfLMS.util.TaskTimerUtil;
+import org.sahurdayathra.BookShelfLMS.util.ThreadUtil;
 import org.sahurdayathra.BookShelfLMS.view.util.tblmodel.UserTM;
 
 /**
@@ -86,19 +90,20 @@ public class UserManagementController implements Initializable {
 
     private static final Logger LOGGER = LogManager.getLogger(UserManagementController.class);
 
+    private TaskTimerUtil taskTimerUtil = new TaskTimerUtil();
+
     ObservableList<UserTM> userTMs;
 
     UserBO userBO = (UserBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.USER);
     BorrowBO borrowBO = (BorrowBO) BOFactory.getInstance().getBO(BOFactory.BOTypes.BORROW);
+
+    private Boolean isUserDetailsTblDataChanged = true;
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
-        System.gc();
-
         userDetailsTbl.getColumns().get(0).setStyle("-fx-alignment:center");
         userDetailsTbl.getColumns().get(1).setStyle("-fx-alignment:center");
         userDetailsTbl.getColumns().get(2).setStyle("-fx-alignment:center");
@@ -111,7 +116,6 @@ public class UserManagementController implements Initializable {
         userDetailsTbl.getColumns().get(4).setCellValueFactory(new PropertyValueFactory<>("state"));
 
         newBtn.fire();
-
     }
 
     @FXML
@@ -192,32 +196,44 @@ public class UserManagementController implements Initializable {
     }
 
     private void generateNextUserID() {
-        new Thread(() -> {
-            try {
-                String userID = userBO.getNextUserID();
-                Platform.runLater(() -> {
-                    userIDTF.setText(userID);
-                });
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    String userID = userBO.getNextUserID();
+                    ThreadUtil.executeTaskOnUiThread(() -> {
+                        userIDTF.setText(userID);
+                    });
+                } catch (Exception ex) {
+                    logException(ex);
+                }
+            }, taskTimerUtil.TASK_DELAY_MILLS_MEDIUM);
+        });
     }
 
     private void loadComboBox() {
-        stateComBox.getItems().clear();
-        stateComBox.getItems().addAll("Local", "Admin");
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            stateComBox.getItems().clear();
+            stateComBox.getItems().addAll("Local", "Admin");
+        });
     }
 
     private void loadAllUserDetails() {
-        new Thread(() -> {
-            try {
-                ArrayList<UserDTO> userDTOs = userBO.getAllUsers();
-                loadUserDetailsTbl(userDTOs);
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+        if (isUserDetailsTblDataChanged) {
+            setUserDetailsTblLoadingStatus();
+
+            ThreadUtil.executeTaskOnSeperateThread(() -> {
+                taskTimerUtil.startTaskTimer(() -> {
+                    try {
+                        ArrayList<UserDTO> userDTOs = userBO.getAllUsers();
+                        loadUserDetailsTbl(userDTOs);
+                    } catch (Exception ex) {
+                        logException(ex);
+                    }
+                }, TaskTimerUtil.TASK_DELAY_MILLS_SHORT);
+            });
+
+            isUserDetailsTblDataChanged = false;
+        }
     }
 
     @FXML
@@ -279,76 +295,85 @@ public class UserManagementController implements Initializable {
 
     @FXML
     private void searchBoxTF_onKeyReleased(KeyEvent event) {
-        new Thread(() -> {
-            try {
+        setUserDetailsTblLoadingStatus();
 
-                if (searchBoxTF.getText() == null) {
-                    loadAllUserDetails();
-                } else {
-                    String searchText = searchBoxTF.getText();
-
-                    ArrayList<UserDTO> userDTOs = userBO.searchUser(searchText);
-
-                    if (userDTOs.isEmpty()) {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #D91022");
-                        });
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    if (searchBoxTF.getText() == null) {
                         loadAllUserDetails();
                     } else {
-                        Platform.runLater(() -> {
-                            searchBoxTF.setStyle("-fx-text-fill: #000000");
+                        String searchText = searchBoxTF.getText();
+
+                        ArrayList<UserDTO> userDTOs = userBO.searchUser(searchText);
+
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            if (userDTOs.isEmpty()) {
+                                searchBoxTF.setStyle("-fx-text-fill: #D91022");
+                            } else {
+                                searchBoxTF.setStyle("-fx-text-fill: #000000");
+                            }
                         });
+
+                        isUserDetailsTblDataChanged = true;
+
                         loadUserDetailsTbl(userDTOs);
                     }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_LONG);
+        });
     }
 
     @FXML
     private void userDetailsTbl_onMouseClicked(MouseEvent event) {
-        new Thread(() -> {
-            try {
+        ThreadUtil.executeTaskOnSeperateThread(() -> {
+            taskTimerUtil.startTaskTimer(() -> {
+                try {
+                    UserTM userTM = userDetailsTbl.getSelectionModel().getSelectedItem();
 
-                UserTM userTM = userDetailsTbl.getSelectionModel().getSelectedItem();
+                    if (userTM != null) {
 
-                if (userTM != null) {
+                        String userID = userTM.getUserID();
 
-                    String userID = userTM.getUserID();
+                        UserDTO userDTO = userBO.getUser(userID);
 
-                    UserDTO userDTO = userBO.getUser(userID);
+                        ThreadUtil.executeTaskOnUiThread(() -> {
+                            userIDTF.setText(userDTO.getUserID());
+                            nameTF.setText(userDTO.getName());
+                            usernameTF.setText(userDTO.getUsername());
+                            passwordTF.setText(userDTO.getPassword());
+                            stateComBox.setValue(userDTO.getState());
 
-                    Platform.runLater(() -> {
-                        userIDTF.setText(userDTO.getUserID());
-                        nameTF.setText(userDTO.getName());
-                        usernameTF.setText(userDTO.getUsername());
-                        passwordTF.setText(userDTO.getPassword());
-                        stateComBox.setValue(userDTO.getState());
+                            newBtn.setDisable(false);
+                            saveBtn.setDisable(true);
+                            updateBtn.setDisable(false);
+                            deleteBtn.setDisable(false);
+                        });
 
-                        newBtn.setDisable(false);
-                        saveBtn.setDisable(true);
-                        updateBtn.setDisable(false);
-                        deleteBtn.setDisable(false);
-                    });
-
+                    }
+                } catch (Exception ex) {
+                    logException(ex);
                 }
-
-            } catch (Exception ex) {
-                logException(ex);
-            }
-        }).start();
+            }, taskTimerUtil.TASK_DELAY_MILLS_SHORT);
+        });
     }
 
     @FXML
     private void newBtn_onAction(ActionEvent event) {
 
-        nameTF.setText("");
-        usernameTF.setText("");
-        passwordTF.setText("");
-        stateComBox.setValue("");
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            nameTF.setText("");
+            usernameTF.setText("");
+            passwordTF.setText("");
+            stateComBox.setValue("");
+
+            newBtn.setDisable(false);
+            saveBtn.setDisable(false);
+            updateBtn.setDisable(true);
+            deleteBtn.setDisable(true);
+        });
 
         generateNextUserID();
         loadComboBox();
@@ -356,19 +381,12 @@ public class UserManagementController implements Initializable {
 
         nameTF.requestFocus();
 
-        Platform.runLater(() -> {
-            newBtn.setDisable(false);
-            saveBtn.setDisable(false);
-            updateBtn.setDisable(true);
-            deleteBtn.setDisable(true);
-        });
-
     }
 
     @FXML
     private void saveBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -419,6 +437,7 @@ public class UserManagementController implements Initializable {
                                 "User '" + userDTO.getUserID() + "' has been Saved Successfully.",
                                 ButtonType.OK
                         ).show();
+                        isUserDetailsTblDataChanged = true;
                         newBtn.fire();
                     } else {
                         new Alert(
@@ -440,7 +459,7 @@ public class UserManagementController implements Initializable {
     @FXML
     private void updateBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -526,6 +545,7 @@ public class UserManagementController implements Initializable {
                                             "User '" + userDTO.getUserID() + "' has been Updated Successfully.",
                                             ButtonType.OK
                                     ).show();
+                                    isUserDetailsTblDataChanged = true;
                                     newBtn.fire();
                                 }
                             } else {
@@ -620,7 +640,7 @@ public class UserManagementController implements Initializable {
     @FXML
     private void deleteBtn_onAction(ActionEvent event) {
 
-        Platform.runLater(() -> {
+        ThreadUtil.executeTaskOnUiThread(() -> {
 
             boolean isAlreadyHave = false;
 
@@ -716,6 +736,7 @@ public class UserManagementController implements Initializable {
                                                 "User '" + userID + "' has been Deleted Successfully.",
                                                 ButtonType.OK
                                         ).show();
+                                        isUserDetailsTblDataChanged = true;
                                         newBtn.fire();
                                     }
                                 } else {
@@ -740,37 +761,77 @@ public class UserManagementController implements Initializable {
 
     }
 
-    private void loadUserDetailsTbl(ArrayList<UserDTO> userDTOs) {
+    private void setUserDetailsTblLoadingStatus() {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                countLbl.setText("loading");
 
-        Platform.runLater(() -> {
-            countLbl.setText(Integer.toString(userDTOs.size()));
+                userDetailsTbl.getItems().clear();
 
-            userTMs = userDetailsTbl.getItems();
-            userDetailsTbl.getItems().clear();
-
-            userTMs.removeAll(userTMs);
-            userTMs.clear();
-
-            for (UserDTO userDTO : userDTOs) {
-                userTMs.add(new UserTM(
-                        userDTO.getUserID(),
-                        userDTO.getName(),
-                        userDTO.getUsername(),
-                        userDTO.getPassword(),
-                        userDTO.getState()
-                ));
+                StackPane stackPane = new StackPane();
+                Label label = new Label("Loading...");
+                label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                stackPane.getChildren().add(label);
+                userDetailsTbl.setPlaceholder(stackPane);
+            } catch (Exception ex) {
+                logException(ex);
             }
         });
+    }
 
+    private void loadUserDetailsTbl(ArrayList<UserDTO> userDTOs) {
+        ThreadUtil.executeTaskOnUiThread(() -> {
+            try {
+                if (userDTOs.isEmpty()) {
+                    countLbl.setText("0");
+
+                    StackPane stackPane = new StackPane();
+                    Label label = new Label("No Data");
+                    label.setStyle("-fx-font-size: 15pt; -fx-font-weight: bold;");
+                    stackPane.getChildren().add(label);
+                    userDetailsTbl.setPlaceholder(stackPane);
+                } else {
+                    countLbl.setText(Integer.toString(userDTOs.size()));
+
+                    userTMs = userDetailsTbl.getItems();
+                    userDetailsTbl.getItems().clear();
+
+                    userTMs.removeAll(userTMs);
+                    userTMs.clear();
+
+                    for (UserDTO userDTO : userDTOs) {
+                        userTMs.add(new UserTM(
+                                userDTO.getUserID(),
+                                userDTO.getName(),
+                                userDTO.getUsername(),
+                                userDTO.getPassword(),
+                                userDTO.getState()
+                        ));
+                    }
+
+                    userDetailsTbl.setPlaceholder(null);
+                }
+            } catch (Exception ex) {
+                logException(ex);
+            }
+        });
     }
 
     private void logException(Exception ex) {
-        LOGGER.error(ex);
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        ex.printStackTrace(pw);
 
-        Platform.runLater(() -> {
+        String message = ex.getMessage() == null ? ex.toString() : ex.toString() + " : " + ex.getMessage();
+        String stackTrace = sw.toString();
+
+        LOGGER.error(message);
+        LOGGER.debug(stackTrace);
+
+        ThreadUtil.executeTaskOnUiThread(() -> {
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    ex.toString()
+                    message
                     + "\n\n Please Contact Developer of this System to Resolve this Error."
                     + "\n Visit 'Help' or 'About' for More Details..."
                     + "", ButtonType.OK
