@@ -99,7 +99,7 @@ public class BorrowRepoImpl implements BorrowRepo {
             );
 
             result2 = CrudUtil.executeUpdate("CALL updateBookWithUpdateBorrow(?, ?)",
-                    "STU.000000",
+                    "MEM.000000",
                     borrow.getBookCode()
             );
 
