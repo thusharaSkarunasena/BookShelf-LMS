@@ -490,7 +490,7 @@ public class BookPublisherController implements Initializable {
             emailTF.setText("");
             contactNumberTF.setText("");
             otherDetailsTA.setText("");
-            
+
             searchBoxTF.setText("");
 
             newBtn.setDisable(false);
