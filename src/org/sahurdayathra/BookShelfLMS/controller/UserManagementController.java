@@ -120,7 +120,7 @@ public class UserManagementController implements Initializable {
     @FXML
     private void homeHBox_onMouseClicked(MouseEvent event) {
         try {
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MAIN_DASH);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.MAIN_DASH);
             Stage stage = (Stage) this.userManagementAnchPane.getScene().getWindow();
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -140,7 +140,7 @@ public class UserManagementController implements Initializable {
         try {
             if (!MainDashController.isShownViewMoreWindow) {
                 MainDashController.isShownViewMoreWindow = true;
-                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.VIEW_MORE);
+                Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.VIEW_MORE);
                 Stage stage = new Stage();
                 stage.setScene(scene);
                 stage.setTitle("View More");
@@ -168,7 +168,7 @@ public class UserManagementController implements Initializable {
         try {
             if (!MainDashController.isShownHelpWindow) {
                 MainDashController.isShownHelpWindow = true;
-                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.HELP);
+                Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.HELP);
                 Stage stage = new Stage();
                 stage.setScene(scene);
                 stage.setTitle("Help");
@@ -534,7 +534,7 @@ public class UserManagementController implements Initializable {
 
                                     MainDashController.isFirstTime = true;
 
-                                    Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
+                                    Scene scene = SceneFactory.getInstance().getNewScene(SceneFactory.SceneTypes.LOGIN);
                                     Stage stage = (Stage) this.userManagementAnchPane.getScene().getWindow();
                                     stage.setScene(scene);
                                     stage.centerOnScreen();
@@ -723,7 +723,7 @@ public class UserManagementController implements Initializable {
                                         if (LogInController.loggedUser.getUserID().equals(userID)) {
                                             MainDashController.isFirstTime = true;
 
-                                            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
+                                            Scene scene = SceneFactory.getInstance().getNewScene(SceneFactory.SceneTypes.LOGIN);
                                             Stage stage = (Stage) this.userManagementAnchPane.getScene().getWindow();
                                             stage.setScene(scene);
                                             stage.centerOnScreen();

@@ -57,7 +57,7 @@ public class LoadingController implements Initializable {
 
         applyFadeTransition(loadingAnchPane, Duration.seconds(2), (evt) -> {
             try {
-                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
+                Scene scene = SceneFactory.getInstance().getNewScene(SceneFactory.SceneTypes.LOGIN);
                 Stage stage = (Stage) this.loadingAnchPane.getScene().getWindow();
                 stage.setScene(scene);
                 stage.centerOnScreen();

@@ -125,8 +125,7 @@ public class BookCategoryController implements Initializable {
     @FXML
     private void homeHBox_onMouseClicked(MouseEvent event) {
         try {
-            Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"));
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MAIN_DASH);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.MAIN_DASH);
             Stage stage = (Stage) this.bookCategoryAnchPane.getScene().getWindow();
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -144,7 +143,7 @@ public class BookCategoryController implements Initializable {
     @FXML
     private void backHBox_onMouseClicked(MouseEvent event) {
         try {
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.BOOK_MANAGEMENT);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.BOOK_MANAGEMENT);
             Stage stage = (Stage) this.bookCategoryAnchPane.getScene().getWindow();
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -163,8 +162,7 @@ public class BookCategoryController implements Initializable {
     private void viewMoreHBox_onMouseClicked(MouseEvent event) {
         try {
             if (!MainDashController.isShownViewMoreWindow) {
-                Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/viewMoreWindow.fxml"));
-                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.VIEW_MORE);
+                Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.VIEW_MORE);
                 Stage stage = new Stage();
                 stage.setScene(scene);
                 stage.setTitle("View More");
@@ -192,7 +190,7 @@ public class BookCategoryController implements Initializable {
         try {
             if (!MainDashController.isShownHelpWindow) {
                 MainDashController.isShownHelpWindow = true;
-                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.HELP);
+                Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.HELP);
                 Stage stage = new Stage();
                 stage.setScene(scene);
                 stage.setTitle("Help");

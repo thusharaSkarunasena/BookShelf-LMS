@@ -58,125 +58,251 @@ public class SceneFactory {
         return sceneFactory;
     }
 
-    public Scene getScene(SceneTypes sceneTypes) throws IOException {
+    public Scene getSingletonScene(SceneTypes sceneTypes) throws IOException {
         switch (sceneTypes) {
             case ABOUT:
                 if (aboutScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/aboutWindow.fxml"));
-                    aboutScene = new Scene(root);
+                    aboutScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/aboutWindow.fxml"))
+                    );
                 }
                 return aboutScene;
 
             case BOOK_CATEGORY:
                 if (bookCategoryScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookCategory.fxml"));
-                    bookCategoryScene = new Scene(root);
+                    bookCategoryScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookCategory.fxml"))
+                    );
                 }
                 return bookCategoryScene;
 
             case BOOK_MANAGEMENT:
                 if (bookManagementScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookManagement.fxml"));
-                    bookManagementScene = new Scene(root);
+                    bookManagementScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookManagement.fxml"))
+                    );
                 }
                 return bookManagementScene;
 
             case BOOK_PUBLISHER:
                 if (bookPublisherScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookPublisher.fxml"));
-                    bookPublisherScene = new Scene(root);
+                    bookPublisherScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookPublisher.fxml"))
+                    );
                 }
                 return bookPublisherScene;
 
             case DAMAGED_BOOK:
                 if (damagedBookScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/damagedBook.fxml"));
-                    damagedBookScene = new Scene(root);
+                    damagedBookScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/damagedBook.fxml"))
+                    );
                 }
                 return damagedBookScene;
 
             case HELP:
                 if (helpScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/helpWindow.fxml"));
-                    helpScene = new Scene(root);
+                    helpScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/helpWindow.fxml"))
+                    );
                 }
                 return helpScene;
 
             case ISSUE_RETURN_BOOK_MANAGEMENT:
                 if (issueReturnBookManagementScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issueReturnBookManagement.fxml"));
-                    issueReturnBookManagementScene = new Scene(root);
+                    issueReturnBookManagementScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issueReturnBookManagement.fxml"))
+                    );
                 }
                 return issueReturnBookManagementScene;
 
             case ISSUED_RETURNED_BOOK_MANAGEMENT:
                 if (issuedReturnedBookManagementScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issuedReturnedBookManagement.fxml"));
-                    issuedReturnedBookManagementScene = new Scene(root);
+                    issuedReturnedBookManagementScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issuedReturnedBookManagement.fxml"))
+                    );
                 }
                 return issuedReturnedBookManagementScene;
 
             case LOADING:
                 if (loadingScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/loading.fxml"));
-                    loadingScene = new Scene(root);
+                    loadingScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/loading.fxml"))
+                    );
                 }
                 return loadingScene;
 
             case LOGIN:
                 if (loginScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"));
-                    loginScene = new Scene(root);
+                    loginScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"))
+                    );
                 }
                 return loginScene;
 
             case MAIN_DASH:
                 if (mainDashScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"));
-                    mainDashScene = new Scene(root);
+                    mainDashScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"))
+                    );
                 }
                 return mainDashScene;
 
             case MEMBER_MANAGEMENT:
                 if (memberManagementScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/memberManagement.fxml"));
-                    memberManagementScene = new Scene(root);
+                    memberManagementScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/memberManagement.fxml"))
+                    );
                 }
                 return memberManagementScene;
 
             case NOTIFICATION:
                 if (notificationScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/notificationWindow.fxml"));
-                    notificationScene = new Scene(root);
+                    notificationScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/notificationWindow.fxml"))
+                    );
                 }
                 return notificationScene;
 
             case SETTINGS:
                 if (settingsScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/settingsWindow.fxml"));
-                    settingsScene = new Scene(root);
+                    settingsScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/settingsWindow.fxml"))
+                    );
                 }
                 return settingsScene;
 
             case USER_MANAGEMENT:
                 if (userManagementScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userManagement.fxml"));
-                    userManagementScene = new Scene(root);
+                    userManagementScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userManagement.fxml"))
+                    );
                 }
                 return userManagementScene;
 
             case USER_PROFILE:
                 if (userProfileScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userProfileWindow.fxml"));
-                    userProfileScene = new Scene(root);
+                    userProfileScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userProfileWindow.fxml"))
+                    );
                 }
                 return userProfileScene;
 
             case VIEW_MORE:
                 if (viewMoreScene == null) {
-                    Parent root = FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/viewMoreWindow.fxml"));
-                    viewMoreScene = new Scene(root);
+                    viewMoreScene = new Scene(
+                            FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/viewMoreWindow.fxml"))
+                    );
                 }
+                return viewMoreScene;
+
+            default:
+                return null;
+        }
+    }
+
+    public Scene getNewScene(SceneTypes sceneTypes) throws IOException {
+        switch (sceneTypes) {
+            case ABOUT:
+                aboutScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/aboutWindow.fxml"))
+                );
+                return aboutScene;
+
+            case BOOK_CATEGORY:
+                bookCategoryScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookCategory.fxml"))
+                );
+                return bookCategoryScene;
+
+            case BOOK_MANAGEMENT:
+                bookManagementScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookManagement.fxml"))
+                );
+                return bookManagementScene;
+
+            case BOOK_PUBLISHER:
+                bookPublisherScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/bookPublisher.fxml"))
+                );
+                return bookPublisherScene;
+
+            case DAMAGED_BOOK:
+                damagedBookScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/damagedBook.fxml"))
+                );
+                return damagedBookScene;
+
+            case HELP:
+                helpScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/helpWindow.fxml"))
+                );
+                return helpScene;
+
+            case ISSUE_RETURN_BOOK_MANAGEMENT:
+                issueReturnBookManagementScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issueReturnBookManagement.fxml"))
+                );
+                return issueReturnBookManagementScene;
+
+            case ISSUED_RETURNED_BOOK_MANAGEMENT:
+                issuedReturnedBookManagementScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/issuedReturnedBookManagement.fxml"))
+                );
+                return issuedReturnedBookManagementScene;
+
+            case LOADING:
+                loadingScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/loading.fxml"))
+                );
+                return loadingScene;
+
+            case LOGIN:
+                loginScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/logIn.fxml"))
+                );
+                return loginScene;
+
+            case MAIN_DASH:
+                mainDashScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/mainDash.fxml"))
+                );
+                return mainDashScene;
+
+            case MEMBER_MANAGEMENT:
+                memberManagementScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/memberManagement.fxml"))
+                );
+                return memberManagementScene;
+
+            case NOTIFICATION:
+                notificationScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/notificationWindow.fxml"))
+                );
+                return notificationScene;
+
+            case SETTINGS:
+                settingsScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/settingsWindow.fxml"))
+                );
+                return settingsScene;
+
+            case USER_MANAGEMENT:
+                userManagementScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userManagement.fxml"))
+                );
+                return userManagementScene;
+
+            case USER_PROFILE:
+                userProfileScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/userProfileWindow.fxml"))
+                );
+                return userProfileScene;
+
+            case VIEW_MORE:
+                viewMoreScene = new Scene(
+                        FXMLLoader.load(this.getClass().getResource("/org/sahurdayathra/BookShelfLMS/view/viewMoreWindow.fxml"))
+                );
                 return viewMoreScene;
 
             default:

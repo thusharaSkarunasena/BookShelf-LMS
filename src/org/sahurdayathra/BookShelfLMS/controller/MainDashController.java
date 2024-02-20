@@ -315,7 +315,7 @@ public class MainDashController implements Initializable {
     private void loadUserProfileHBoxAction() throws IOException {
         if (!isShownUserProfileWindow) {
             isShownUserProfileWindow = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.USER_PROFILE);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.USER_PROFILE);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("User Profile");
@@ -338,7 +338,7 @@ public class MainDashController implements Initializable {
     private void loadNotificationsHBoxAction() throws IOException {
         if (!isShownNotificationWindow) {
             isShownNotificationWindow = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.NOTIFICATION);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.NOTIFICATION);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("Notification");
@@ -361,7 +361,7 @@ public class MainDashController implements Initializable {
     private void loadViewMoreHBoxAction() throws IOException {
         if (!isShownViewMoreWindow) {
             isShownViewMoreWindow = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.VIEW_MORE);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.VIEW_MORE);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("View More");
@@ -397,7 +397,7 @@ public class MainDashController implements Initializable {
 
         if (action.get() == ButtonType.OK) {
             isFirstTime = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOGIN);
+            Scene scene = SceneFactory.getInstance().getNewScene(SceneFactory.SceneTypes.LOGIN);
             Stage stage = (Stage) this.mainDashAnchPane.getScene().getWindow();
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -433,7 +433,7 @@ public class MainDashController implements Initializable {
     private void loadSettingsHBoxAction() throws IOException {
         if (!isShownSettingsWindow) {
             isShownSettingsWindow = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.SETTINGS);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.SETTINGS);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("Settings");
@@ -456,7 +456,7 @@ public class MainDashController implements Initializable {
     private void loadHelpHBoxAction() throws IOException {
         if (!isShownHelpWindow) {
             isShownHelpWindow = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.HELP);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.HELP);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("Help");
@@ -479,7 +479,7 @@ public class MainDashController implements Initializable {
     private void loadAboutHBoxAction() throws IOException {
         if (!isShownAboutWindow) {
             isShownAboutWindow = true;
-            Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.ABOUT);
+            Scene scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.ABOUT);
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.setTitle("About");
@@ -566,20 +566,20 @@ public class MainDashController implements Initializable {
 
                 switch (icon.getId()) {
                     case "memberIcon":
-                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MEMBER_MANAGEMENT);
+                        scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.MEMBER_MANAGEMENT);
                         break;
                     case "booksIcon":
-                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.BOOK_MANAGEMENT);
+                        scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.BOOK_MANAGEMENT);
                         break;
                     case "issueReturnBookIcon":
-                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.ISSUE_RETURN_BOOK_MANAGEMENT);
+                        scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.ISSUE_RETURN_BOOK_MANAGEMENT);
                         break;
                     case "issuedReturnedBookIcon":
-                        scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.ISSUED_RETURNED_BOOK_MANAGEMENT);
+                        scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.ISSUED_RETURNED_BOOK_MANAGEMENT);
                         break;
                     case "userIcon":
                         if (LogInController.loggedUser.getState().equals("admin") | LogInController.loggedUser.getState().equals("superadmin")) {
-                            scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.USER_MANAGEMENT);
+                            scene = SceneFactory.getInstance().getSingletonScene(SceneFactory.SceneTypes.USER_MANAGEMENT);
                         } else {
                             scene = null;
                             Alert alert = new Alert(

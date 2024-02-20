@@ -72,7 +72,7 @@ public class StartUp extends Application {
 //            ex.printStackTrace();
 //        }
 //        
-        Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.LOADING);
+        Scene scene = SceneFactory.getInstance().getNewScene(SceneFactory.SceneTypes.LOADING);
         primaryStage.setScene(scene);
         primaryStage.getIcons().add(new Image("org/sahurdayathra/BookShelfLMS/asset/BookShelf_png.png"));
         primaryStage.setTitle(" BookShelf LMS ~ Sahurda Yathra ");

@@ -96,16 +96,12 @@ public class LogInController implements Initializable {
             UserDTO userDTO = logInBO.getLoggedUser(username, password);
 
             if (userDTO != null) {
-                usernameTF.setText("");
-                passwordPF.setText("");
-                errorMessageLbl.setText("");
-
                 loggedDateTime = new SimpleDateFormat("dd-MM-yyyy   HH:mm:ss").format(Calendar.getInstance().getTime());
                 loggedUser = userDTO;
 
                 LOGGER.info("User '" + userDTO.getName() + "' Logged In.");
 
-                Scene scene = SceneFactory.getInstance().getScene(SceneFactory.SceneTypes.MAIN_DASH);
+                Scene scene = SceneFactory.getInstance().getNewScene(SceneFactory.SceneTypes.MAIN_DASH);
                 Stage stage = (Stage) this.logInAnchPane.getScene().getWindow();
                 stage.setScene(scene);
                 stage.centerOnScreen();
