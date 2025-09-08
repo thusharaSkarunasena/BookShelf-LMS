@@ -20,8 +20,8 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
-LicenseFile=C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\Licence.txt
-InfoAfterFile=C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\readMe.txt
+LicenseFile=../assets/Licence.txt
+InfoAfterFile=../assets/readMe.txt
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
 OutputBaseFilename=mysetup
@@ -36,12 +36,12 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "C:\Users\Thusharak\Desktop\BookShelfLMS\dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\BookShelf_ico.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\developerDetails.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\Licence.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\readMe.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\Thusharak\Desktop\BookShelfLMS\deploy\BookShelf LMS\font\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "../../build/jar/{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "../assets/BookShelf_ico.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "../assets/developerDetails.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "../assets/Licence.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "../assets/readMe.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "../assets/font\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]

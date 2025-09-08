@@ -2,8 +2,8 @@
 <launch4jConfig>
   <dontWrapJar>false</dontWrapJar>
   <headerType>gui</headerType>
-  <jar>C:\Users\Thusharak\Desktop\BookShelfLMS\dist\BookShelfLMS.jar</jar>
-  <outfile>C:\Users\Thusharak\Desktop\BookShelfLMS\dist\BookShelfLMS.exe</outfile>
+  <jar>../../build/jar/BookShelfLMS-fat.jar</jar>
+  <outfile>../../build/jar/BookShelfLMS.exe</outfile>
   <errTitle></errTitle>
   <cmdLine></cmdLine>
   <chdir>.</chdir>
@@ -13,7 +13,7 @@
   <stayAlive>false</stayAlive>
   <restartOnCrash>false</restartOnCrash>
   <manifest></manifest>
-  <icon>C:\Users\Thusharak\Desktop\BookShelf LMS\BookShelf_ico.ico</icon>
+  <icon>../assets/BookShelf_ico.ico</icon>
   <singleInstance>
     <mutexName>BookShelfLMS</mutexName>
     <windowTitle>BookShelf LMS</windowTitle>

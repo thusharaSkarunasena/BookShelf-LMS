@@ -18,7 +18,11 @@ public class BackupUtil {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH.mm.ss");
         String formattedDateTime = currentDateTime.format(formatter);
 
-        String backupFolderPath = "C:/BOOKSHELF LMS LOG BACKUP/backup/";
+        InputStream backupInputStream = BackupUtil.class.getClassLoader().getResourceAsStream("backup.properties");
+        Properties backupProperties = new Properties();
+        backupProperties.load(backupInputStream);
+
+        String backupFolderPath = backupProperties.getProperty("backup.folder.path");
         String backupFilePath = backupFolderPath + formattedDateTime + ".sql";
 
         File backupFolderFile = new File(backupFolderPath);

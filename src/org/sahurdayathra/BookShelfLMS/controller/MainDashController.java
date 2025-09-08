@@ -218,7 +218,7 @@ public class MainDashController implements Initializable {
                 hambtrans.setRate(hambtrans.getRate() * -1);
                 hambtrans.play();
 
-                if (mainDashDrawer.isShown()) {
+                if (mainDashDrawer.isOpened()) {
                     mainDashDrawer.close();
 
                     memberIcon.setDisable(false);
