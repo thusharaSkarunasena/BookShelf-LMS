@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch4jConfig>
+  <dontWrapJar>false</dontWrapJar>
+  <headerType>gui</headerType>
+  <jar>../../dist/BookShelfLMS.jar</jar>
+  <outfile>../../dist/BookShelfLMS.exe</outfile>
+  <errTitle></errTitle>
+  <cmdLine></cmdLine>
+  <chdir>.</chdir>
+  <priority>normal</priority>
+  <downloadUrl></downloadUrl>
+  <supportUrl></supportUrl>
+  <stayAlive>false</stayAlive>
+  <restartOnCrash>false</restartOnCrash>
+  <manifest></manifest>
+  <icon>../BookShelf LMS/BookShelf_ico.ico</icon>
+  <singleInstance>
+    <mutexName>BookShelfLMS</mutexName>
+    <windowTitle>BookShelf LMS</windowTitle>
+  </singleInstance>
+  <jre>
+    <path>%JAVA_HOME%;%PATH%</path>
+    <requiresJdk>false</requiresJdk>
+    <requires64Bit>false</requires64Bit>
+    <minVersion></minVersion>
+    <maxVersion></maxVersion>
+  </jre>
+  <versionInfo>
+    <fileVersion>2.0.0.1</fileVersion>
+    <txtFileVersion>1.20.RC1</txtFileVersion>
+    <fileDescription>BookShelf LMS :: Windows-Platform JavaFX Application for Managing Library.</fileDescription>
+    <copyright>Copyright © 2019 www.sahurdayathra.org</copyright>
+    <productVersion>2.0.0.1</productVersion>
+    <txtProductVersion>1.20.RC1</txtProductVersion>
+    <productName>BookShelf Library Management System</productName>
+    <companyName>Vidudaya Vidya Sahodarathwaya (non-profit organization)</companyName>
+    <internalName>BookShelfLMS</internalName>
+    <originalFilename>BookShelfLMS.exe</originalFilename>
+    <trademarks>Including VVS logo, Sahurdayathra logo and all other product names, logos, and brands are property of their respective owners.</trademarks>
+    <language>ENGLISH_US</language>
+  </versionInfo>
+</launch4jConfig>
